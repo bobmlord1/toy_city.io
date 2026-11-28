@@ -125,6 +125,11 @@ function drawWorld(dt) {
   const vp = matMul(proj, view);
   gl.uniformMatrix4fv(loc.vp, false, vp);
   gl.uniform3fv(loc.camera, [camera.x, camera.y, camera.z]);
+  // T-029: world size of one pixel per unit distance, so rounded edges never get thinner than a pixel.
+  if (loc.pixelAngle) gl.uniform1f(loc.pixelAngle, (2 * Math.tan((58 * Math.PI) / 360)) / Math.max(1, canvas.height));
+  // Knit fabric coordinates are measured from here: the camera snapped to whole texture tiles (8 tiles of 4 stitches).
+  if (loc.fabricOrigin)
+    gl.uniform2f(loc.fabricOrigin, Math.floor(camera.x / 22.4) * 22.4, Math.floor(camera.z / 16.128) * 16.128);
   draw(worldMesh, modelMatrix(0, 0, 0, 0), vp, [camera.x, camera.y, camera.z]);
   // A single aggregated box mesh contains roads, junctions, sidewalks and corner modules.
   draw(streetMesh, modelMatrix(0, 0, 0, 0), vp, [camera.x, camera.y, camera.z]);

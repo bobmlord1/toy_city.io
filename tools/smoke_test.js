@@ -1572,6 +1572,34 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (!(get("VEHICLE_PAINT_SATURATION") > 1)) failures.push("Materials: vehicle paint saturation boost is missing");
 }
 
+// ---- T-029 pass 2: rounded edges and the knitted play mat ----
+{
+  const e = get(`(() => { const b = new MeshBuilder(); b.useMaterial(0.2, 0, 0); b.box(0, 0, 0, 2, 1, 4, [1, 0, 0]);
+    const d = b.data, stride = MESH_STRIDE, faces = [];
+    for (let i = 0; i < d.length; i += stride * 6) faces.push(d.slice(i + 12, i + 16).concat([d[i + 11]]));
+    const c = new MeshBuilder(); c.useMaterial(0.97, 0, 1); c.box(0, 0, 0, 1, 1, 1, [0, 1, 0]);
+    const t = new MeshBuilder(); t.tri([0,0,0],[1,0,0],[0,0,1],[1,1,1]);
+    return { stride, len: d.length, faces, lawnCode: c.data[11 + 4 * MESH_STRIDE * 6], triEdge: t.data.slice(12, 16) }; })()`);
+  if (e.stride !== 16 || e.len !== 36 * 16) failures.push("Edges: box vertices should be 16 floats each (" + e.stride + ", " + e.len + ")");
+  // Every face of a 2 x 1 x 4 box records its half sizes; corners sit at the half sizes.
+  const halves = e.faces.map((f) => [Math.abs(f[0]), Math.abs(f[1]), f[2], f[3]]);
+  if (!halves.every((h) => Math.abs(h[0] - h[2]) < 1e-6 && Math.abs(h[1] - h[3]) < 1e-6 && h[2] > 0 && h[3] > 0))
+    failures.push("Edges: box faces do not record their edges " + JSON.stringify(halves));
+  if (!e.triEdge.every((v) => v === 0)) failures.push("Edges: plain triangles should have no bevel data");
+  if (!(e.lawnCode >= 4)) failures.push("Fabric: the lawn material should carry the knit flag (" + e.lawnCode + ")");
+  const src = read("src/renderer.js");
+  for (const tag of ["toyEdgeNormal", "toyFabric", "uFabricMap", "uploadFabricMap", "knit_normal.png"])
+    if (!src.includes(tag)) failures.push("Materials: renderer.js lost " + tag);
+  const knit = path.join(root, "assets/images/knit_normal.png");
+  if (!fs.existsSync(knit)) failures.push("Fabric: assets/images/knit_normal.png is missing");
+  else {
+    const b = fs.readFileSync(knit);
+    const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
+    if (w !== h || (w & (w - 1)) !== 0 || b.length > 250000) failures.push("Fabric: knit map should be a small power-of-two square (" + w + "x" + h + ", " + b.length + " bytes)");
+  }
+  if (!/if \(loc\.fabricOrigin\)\s*gl\.uniform2f\(loc\.fabricOrigin/.test(read("src/camera_render.js"))) failures.push("Fabric: camera_render.js should set the knit origin each frame");
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

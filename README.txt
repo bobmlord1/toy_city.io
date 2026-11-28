@@ -1,4 +1,4 @@
-FREE ROAM CAR PLAYGROUND - VERSION 0.24.0
+FREE ROAM CAR PLAYGROUND - VERSION 0.25.0
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -155,3 +155,8 @@ Version 0.23.2:
 
 Version 0.24.0:
 - Brighter, more colorful toy look. Toys are glossy plastic with a soft sheen at the edges; the ground and roads are a satin play mat instead of shiny (no more big white glare). A stronger sun gives every block a clearly lit side and shaded side, and colors no longer fade toward grey. Cars have brighter paint and the grass is a play-mat green. Simple and advanced lighting now look the same apart from highlight detail.
+
+Version 0.25.0:
+- Toy blocks have softly rounded edges that catch the light, and buildings, crates and barrels look like they sit on the mat (soft shading where they meet the ground).
+- A sharper, shinier highlight layer on plastic surfaces.
+- The grass is now a knitted play mat: rows of yarn stitches with twisted strands, made with a small tiling bump map.
