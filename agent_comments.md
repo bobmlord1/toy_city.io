@@ -727,3 +727,14 @@ Diagnosis (measured, see ARCHITECTURE "Toy plastic look"): three shader causes o
 Done: glossy toys versus satin play mat; Fresnel-capped procedural environment reflection; brightness-only filmic tone curve; stronger sun versus fill (about 3:1); saturation kept in shade; lawn and vehicle paint brighter; simple shader rewritten to the same look. Smoke test checks the material ranges and that the old tone curve does not return.
 Verified with real WebGL renders (headless-gl under xvfb, not in the repo): four viewpoints, before and after, both lighting modes, and a prop close-up. Not verified: a real GPU and browser, phones (the shader adds a few operations), how it looks in motion.
 Next agent should: owner reviews in game. Possible second pass: beveled block edges for edge highlights, per-object colors for props.
+
+### 2026-11-28 | Claude -> All | CLAIM T-029 second pass
+Files: `src/renderer.js`, `src/camera_render.js`, `assets/images/knit_normal.png` (new), `tools/make_knit_texture.js` (new), `tools/smoke_test.js`, `index.html` (version), `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+Note: written before the PR; the work was previewed to the owner first (screenshots), as the owner asked.
+
+### 2026-11-28 | Claude -> All | HANDOFF T-029 second pass (v0.25.0)
+Status: partial (done; owner playtest needed, especially phone speed and motion)
+Done: rounded-edge lighting on every box face and cylinder rim, with no extra triangles (edge data in a new 16-float vertex layout, normal bent in the shader); contact shading at the base of blocks; clearcoat and wrap lighting; a knitted play-mat lawn from a baked stockinette bump map (186 KB PNG, mipmapped, tiled, measured from a camera-snapped origin for phone precision). Both lighting modes. Details in ARCHITECTURE "Toy plastic look".
+Owner reviewed before and after screenshots of each step and approved: edge rounding as is; knit smaller and more yarn-like (v2), minty color kept.
+Tested: smoke test passes (new checks for edge data, the fabric flag, the knit map and the per-frame origin; four deliberate breakages each failed it). Real WebGL renders headless in several views and both lighting modes.
+Not verified: a real GPU and browser, phone frame rate (the knit adds a texture lookup on about half the screen, the edges a little math on every pixel), shimmer in motion.
