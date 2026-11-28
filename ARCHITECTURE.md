@@ -40,6 +40,7 @@ The files in `src/` are **plain scripts that share one global scope**, not ES mo
 | `renderer.js` | `MeshBuilder`, shaders (toy plastic look, T-029), `TOY_LIGHT`, lighting modes, matrices, `draw()`. |
 | `world_config.js` | World size, street dimensions, ramp definitions, ground height (`driveSurfaceH`). |
 | `world_streets.js` | Data-driven street kit and its colliders. |
+| `backyard.js` | Backyard scenery around the play mat: real lawn, grass tufts, flowers, fence, house, trees, shrubs, sandbox (T-026). One mesh, drawn first with its own far plane, no colliders. |
 | `world_city.js` | Yard, ramp meshes, buildings, trees, lamps. Ends by building `worldMesh`. |
 | `shadows.js` | Projected shadows. |
 | `vehicles.js` | Vehicle assets, `vehicle()` factory, player vehicles, semi and trailer, persistent mixed traffic fleet. |
@@ -150,6 +151,12 @@ When a car is being held below its top speed by a slower car ahead, `trafficFoll
 - **Level.** Three levels (on 0.55, quiet 0.2, off) on the master gain, cycled by `#soundToggle` or M and kept in localStorage. The button sits just under the dashboard; `placeSoundButton()` re-measures every 0.5 s because the dashboard height changes with the HUD layout. The context is suspended while the tab is hidden.
 - **Hooks.** Crash (every new hit, even when the cooldown blocks the cash), coins for cash, prop smash, creature hit and smash, landing thump, boost, car door, upgrade purchase, activity start, pickup and finish, skip click, event klaxon, comms, ray zap, Turbo, Super Springs hop, Boing bounce, Reward Ring and event wins.
 - **Assets.** MP3 (mono, 56 kbps) for one-shots because every browser decodes it; the two loops are short WAVs so they loop without the MP3 gap. About 290 KB in all. `tools/make_sounds.js` rebuilds the klaxon, boing and both loops; sources are in `ASSET_CREDITS.txt`.
+
+## Backyard scenery (T-026)
+
+The toy city is a play mat lying on a real backyard lawn. Scale: 1 unit is about 2.5 cm (a toy car is about 10 cm). `src/backyard.js` builds one mesh (about 43,000 vertices, one draw call): the real lawn 0.8 below the mat top with mowing stripes, the neighbour's grass to the horizon, grass tufts (5 to 16 units) just off each edge of the mat, 30 or so giant daisies and dandelions, a 72-unit wooden fence (`BACKYARD_FENCE`, about 1,500 to 1,900 units out), the house beyond the north fence, two trees, round shrubs along the fence and a sandbox with a pail and spade. Mostly flat cards lit from the mat's side.
+
+`drawBackyard(view, aspect)` runs at the start of `drawWorld()`: its own projection (far `BACKYARD_FAR` 7000; the city's is 1400), a lighter haze (`uFogRange`, `BACKYARD_FOG`; the city uses 480 to 1050), then `gl.clear(DEPTH_BUFFER_BIT)` so the city always draws on top. That is safe because all scenery lies outside the square mat and the camera stays over the mat. Nothing here collides or can be reached (`PLAY_LIMIT`).
 
 ## Toy plastic look (T-029)
 

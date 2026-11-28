@@ -159,7 +159,7 @@ const float FABRIC_BUMP=1.7;`;
 const vs = `
 precision mediump float;
 attribute vec3 aPosition; attribute vec3 aNormal; attribute vec3 aColor; attribute vec3 aMaterial; attribute vec4 aEdge;
-uniform mat4 uViewProj; uniform mat4 uModel; uniform mediump vec3 uCamera;
+uniform mat4 uViewProj; uniform mat4 uModel; uniform mediump vec3 uCamera; uniform vec2 uFogRange;
 varying vec3 vColor; varying vec3 vNormal; varying vec3 vWorld; varying vec3 vMaterial; varying float vFog;
 varying vec4 vEdge; varying vec3 vTangent; varying vec3 vFabric;
 uniform vec2 uFabricOrigin;
@@ -174,7 +174,7 @@ void main(){
  // stitches) keep the numbers small, so phones with low shader precision still draw clean stitches.
  vFabric=vec3((world.xz-uFabricOrigin)/FABRIC_STITCH,fabric);
  vTangent=mat3(uModel)*t;
- vFog=smoothstep(480.0,1050.0,distance(uCamera,world.xyz));
+ vFog=smoothstep(uFogRange.x,uFogRange.y,distance(uCamera,world.xyz)); // city 480 to 1050; backyard farther (T-026)
 }`;
 // T-029 pass 2, shared by both lighting shaders: fake rounded edges and contact shading on boxes.
 const TOY_EDGE_GLSL = `
@@ -460,6 +460,7 @@ function locationsFor(p) {
     pixelAngle: gl.getUniformLocation(p, "uPixelAngle"),
     fabricOrigin: gl.getUniformLocation(p, "uFabricOrigin"),
     fabricMap: gl.getUniformLocation(p, "uFabricMap"),
+    fogRange: gl.getUniformLocation(p, "uFogRange"),
     vp: gl.getUniformLocation(p, "uViewProj"),
     model: gl.getUniformLocation(p, "uModel"),
     camera: gl.getUniformLocation(p, "uCamera"),
@@ -492,6 +493,7 @@ function activateLighting(mode, notify = false) {
   gl.uniform3fv(loc.sky, TOY_LIGHT.skyAmbient);
   gl.uniform3fv(loc.ground, TOY_LIGHT.groundAmbient);
   if (loc.fabricMap) gl.uniform1i(loc.fabricMap, 0);
+  if (loc.fogRange) gl.uniform2f(loc.fogRange, 480, 1050);
   const toggle = $("lightingToggle");
   toggle.dataset.mode = activeLighting;
   if (!advancedProgram) {

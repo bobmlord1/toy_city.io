@@ -1,4 +1,4 @@
-FREE ROAM CAR PLAYGROUND - VERSION 0.25.0
+FREE ROAM CAR PLAYGROUND - VERSION 0.26.0
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -160,3 +160,6 @@ Version 0.25.0:
 - Toy blocks have softly rounded edges that catch the light, and buildings, crates and barrels look like they sit on the mat (soft shading where they meet the ground).
 - A sharper, shinier highlight layer on plastic surfaces.
 - The grass is now a knitted play mat: rows of yarn stitches with twisted strands, made with a small tiling bump map.
+
+Version 0.26.0:
+- The city is a play mat in a backyard: real lawn with mowing stripes around the mat, tall grass along its edges, giant daisies and dandelions, a wooden fence, the house, trees, bushes and a sandbox. Scenery only: you cannot drive off the mat.
