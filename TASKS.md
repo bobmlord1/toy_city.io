@@ -117,6 +117,13 @@ Files: environment/rendering files as required, billboard asset(s) (new), `TASKS
 Why: Establish the backyard setting through a small, cohesive set of inexpensive distant and perimeter billboard props rather than a panoramic skybox.
 Done when: a restrained selection of billboard scenery (e.g. fence, house silhouette, oversized garden/yard details, grass or flowers) frames the toy city and reinforces its backyard scale; placements are visually coherent, avoid interfering with driving or camera view, and remain performant on target devices.
 Notes: Skybox generation/integration is dropped for now. Billboards should be simple, low-cost, non-colliding visual accents; do not add playable geometry or introduce an asset pipeline. Prioritize clear horizon composition and a seamless-feeling perimeter.
+### T-052 Start screen polish and vehicle selection
+Assigned to: Claude; project owner playtests.
+Files: startup screen/UI files, vehicle selection/configuration files as required, TASKS.md.
+Why: The startup screen's milestone text is stale and its appearance no longer matches the game's molded-plastic UI; add a simple way to choose the player's starting vehicle.
+Done when: the startup screen has a cohesive visual style matching the in-game HUD; stale milestone wording is removed entirely and replaced with a single generic Toy City description; players can browse available starting vehicles using visible arrow controls and swipe on touch; the selected vehicle is clearly shown and selection works reliably on desktop and mobile.
+Notes: Keep the screen concise and child-friendly. Reuse existing vehicles and selection systems where practical; no new vehicle types or gameplay systems. Avoid clutter and preserve the existing PBR and sound settings as appropriate.
+
 ### T-027 Gameplay feedback and reward clarity
 <text>Priority: P3 — implementation</text>
 Assigned to: Claude; project owner playtests.
