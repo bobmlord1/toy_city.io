@@ -109,14 +109,16 @@ Done when: smoke tests cover critical activity/event transitions and regressions
 Notes: Fix only scoped, reproducible defects; avoid broad architecture changes.
 
 Status: done. Owner approved after playtest on 2026-11-26.
-### T-026 Backyard equirectangular skybox
-Assigned to: Claude; project owner supplies and playtests the texture.
-Files: rendering/environment files as required, startup/settings UI only if needed, asset(s) (new), `tools/smoke_test.js` where applicable, `TASKS.md`.
-Why: Establish the toy-world setting with a backyard panorama featuring grass, sandbox, distant fence and house, without expanding the playable terrain.
-Done when: a skybox test/integration renders a panoramic backyard around the existing world; horizontal wrap seam and horizon placement are acceptable in play; camera orientation behaves correctly; no new collision/world geometry is required; performance remains acceptable on target devices.
-Notes: Prefer a self-contained test or reversible integration. Avoid redesigning the renderer or introducing an asset pipeline.
+### T-026 Backyard billboard environment
+<text>Priority: P2 — implementation</text>
 
+Assigned to: Claude; project owner reviews and playtests.
+Files: environment/rendering files as required, billboard asset(s) (new), `TASKS.md`.
+Why: Establish the backyard setting through a small, cohesive set of inexpensive distant and perimeter billboard props rather than a panoramic skybox.
+Done when: a restrained selection of billboard scenery (e.g. fence, house silhouette, oversized garden/yard details, grass or flowers) frames the toy city and reinforces its backyard scale; placements are visually coherent, avoid interfering with driving or camera view, and remain performant on target devices.
+Notes: Skybox generation/integration is dropped for now. Billboards should be simple, low-cost, non-colliding visual accents; do not add playable geometry or introduce an asset pipeline. Prioritize clear horizon composition and a seamless-feeling perimeter.
 ### T-027 Gameplay feedback and reward clarity
+<text>Priority: P3 — implementation</text>
 Assigned to: Claude; project owner playtests.
 Files: gameplay feedback/HUD files as required, `tools/smoke_test.js`, `TASKS.md`.
 Why: Make the existing activities, smashing, deliveries, jumps, upgrades, cash and event outcomes immediately understandable and satisfying.
@@ -132,6 +134,7 @@ Notes: Avoid adding traffic vehicles or complex right-of-way simulation without 
 
 Status: done. Owner approved after playtest on 2026-11-26.
 ### T-029 Toy-playset material and lighting consistency
+<text>Priority: P1 — owner playtest</text>
 Assigned to: Claude; project owner reviews visually.
 Files: rendering/material files and affected assets as required, `TASKS.md`.
 Why: Reinforce the molded-plastic toy aesthetic across the existing cars, roads, buildings, props, ramps and upgrade pads.
@@ -147,6 +150,7 @@ Done when: owner reviews a representative drive through all districts and identi
 Notes: Design/review task first; do not expand the map or add new systems by default.
 
 ### T-031 Existing vehicle handling differentiation pass
+<text>Priority: P4 — implementation</text>
 Assigned to: Claude; project owner playtests.
 Files: vehicle handling/configuration files and tests as required, `TASKS.md`.
 Why: Make current vehicles feel distinct through their existing handling, weight, acceleration, traction, braking and impact behavior.
@@ -178,18 +182,19 @@ Notes: Prefer free/licensable or original assets with clear provenance. Do not m
 Status: implemented in v0.23.0 (Claude, owner approved 2026-11-27: free-to-use sounds like the CC0 car models); awaiting owner playtest.
 
 ### T-035 HUD motion and transition polish
+<text>Priority: P5 — later polish</text>
 Assigned to: Claude; project owner reviews.
 Files: HUD/UI files as required, `TASKS.md`.
 Why: Add restrained motion to existing notifications, activity/event transitions, rewards and minimap indicators to improve clarity and presentation.
 Done when: existing UI feedback has consistent, brief transitions where useful; animation remains readable, does not distract from driving, and behaves correctly at mobile and desktop layouts.
 Notes: Only animate existing UI; no HUD redesign or motion-heavy effects.
 
-### T-036 Optional backyard perimeter billboard accents
-Assigned to: Claude; project owner approves placement and visuals.
-Files: environment/skybox files and asset(s) (new) as required, `TASKS.md`.
-Why: If the skybox alone feels flat, add a small set of inexpensive billboard details such as oversized grass, flowers or garden objects to reinforce backyard scale.
-Done when: owner confirms the backdrop needs more depth; a restrained set of billboards improves the visual composition without distracting from driving, intersecting the playable area or harming performance.
-Notes: Optional follow-on to T-026; do not implement unless playtesting demonstrates a need.
+### T-036 Optional backyard billboard expansion (deferred)
+Assigned to: project owner; Claude for approved implementation.
+Files: environment files and asset(s) (new) as required, `TASKS.md`.
+Why: Expand the backyard billboard set only if playtesting confirms the first pass needs more depth or variety.
+Done when: additional billboard accents measurably improve composition without clutter or performance cost.
+Notes: Follow-on to T-026; do not implement unless the owner requests it after playtesting.
 
 ### T-037 Input, accessibility and device usability audit
 Assigned to: project owner playtests; Claude for approved fixes.
