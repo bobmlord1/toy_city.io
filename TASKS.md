@@ -122,7 +122,7 @@ Assigned to: Claude; project owner playtests.
 Files: startup screen/UI files, vehicle selection/configuration files as required, TASKS.md.
 Why: The startup screen's milestone text is stale and its appearance no longer matches the game's molded-plastic UI; add a simple way to choose the player's starting vehicle.
 Done when: the startup screen has a cohesive visual style matching the in-game HUD; stale milestone wording is removed entirely and replaced with a single generic Toy City description; players can browse available starting vehicles using visible arrow controls and swipe on touch; the selected vehicle is clearly shown and selection works reliably on desktop and mobile.
-Notes: Keep the screen concise and child-friendly. Reuse existing vehicles and selection systems where practical; no new vehicle types or gameplay systems. Avoid clutter and preserve the existing PBR and sound settings as appropriate.
+Notes: Keep the screen concise and child-friendly. Reuse existing vehicles and selection systems where practical; no new vehicle types or gameplay systems. Avoid clutter and preserve the existing PBR and sound settings as appropriate. Vehicle cards/selection should also give a short, child-readable explanation of each vehicle's strengths and drawbacks (e.g., what it is good at and what may make it harder to drive). Coordinate this description with T-031's handling differentiation pass so the information reflects meaningful, playtested differences; vehicle tuning and descriptions may be completed as a cohesive effort.
 
 ### T-027 Gameplay feedback and reward clarity
 <text>Priority: P3 — implementation</text>
