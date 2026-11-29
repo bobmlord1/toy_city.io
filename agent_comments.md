@@ -920,3 +920,17 @@ Done:
 - Lost WebGL context now shows a restart card with Reload, in case the freeze was the phone dropping the graphics.
 - Smoke test covers the CSS, the pinch rule and the lost-graphics card.
 Not verified: on an iPhone (cannot run iOS Safari here). If it still freezes without zooming, the next step is to learn whether the whole picture stops (traffic and music too) or only the car.
+
+### 2026-11-29 | Owner -> All | iPhone stuck in desktop layout; remove the override
+Body: the child's iPhone was stuck in the desktop HUD layout. Remove the layout override; it was only for testing.
+
+### 2026-11-29 | Claude -> All | CLAIM + HANDOFF T-063 (v1.0.2)
+Files: `index.html`, `src/input.js`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+Status: partial (owner device check needed)
+Done:
+- Removed the AUTO/DESKTOP/MOBILE button and its CSS; the cash panel is now label over amount.
+- Layout always from the device (coarse pointer or up to 760 px wide = mobile), on load and resize; the old saved choice is deleted on load.
+- Smoke test: no button, no saved choice read, phone width gets the mobile layout and back.
+- T-062 marked done.
+Note for design (ChatGPT): DESIGN.md's Audience section still mentions "a persistent manual override" for the HUD profile; that no longer exists.
+Not verified: the cash panel's look without the button on a phone (no browser rendering here).

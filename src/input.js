@@ -39,34 +39,22 @@ for (const type of ["gesturestart", "gesturechange"])
     { passive: false },
   );
 
-function setHudProfile(mode) {
+// HUD layout: phone/tablet (touch controls, compact dashboard) or desktop, picked from the device.
+// T-063 (owner 2026-11-29): the AUTO/DESKTOP/MOBILE override button is gone. It was for testing,
+// and a saved "DESKTOP" choice left a child's iPhone stuck without touch controls. The old saved
+// choice is cleared so no device stays stuck.
+function setHudProfile() {
   const media = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
   const isCoarsePointer = !!(media && media.matches);
-  const selected = mode === "auto"
-    ? (isCoarsePointer || window.innerWidth <= 760 ? "mobile" : "desktop")
-    : mode;
+  const selected = isCoarsePointer || window.innerWidth <= 760 ? "mobile" : "desktop";
   document.body.classList.toggle("hud-mobile", selected === "mobile");
   document.body.classList.toggle("hud-desktop", selected === "desktop");
-  const button = $("profileToggle");
-  button.textContent = mode.toUpperCase();
-  button.setAttribute("aria-label", "HUD layout: " + mode + ". Change layout");
-  try { localStorage.setItem("toyCityHudMode", mode); } catch (_) {}
-  window.toyCityHudMode = mode;
 }
-let hudMode = "auto";
 try {
-  const saved = localStorage.getItem("toyCityHudMode");
-  if (["auto", "desktop", "mobile"].includes(saved)) hudMode = saved;
+  localStorage.removeItem("toyCityHudMode");
 } catch (_) {}
-setHudProfile(hudMode);
-
-$("profileToggle").addEventListener("click", () => {
-  hudMode = ({ auto: "desktop", desktop: "mobile", mobile: "auto" })[hudMode];
-  setHudProfile(hudMode);
-});
-window.addEventListener("resize", () => {
-  if (hudMode === "auto") setHudProfile("auto");
-});
+setHudProfile();
+window.addEventListener("resize", setHudProfile);
 
 window.addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();

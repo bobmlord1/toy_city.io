@@ -143,18 +143,23 @@ if (propRewardRegression.after !== propRewardRegression.before)
 
 
 // ---- T-012 HUD and touch-input checks ----
-const profileButton = w.document.getElementById("profileToggle");
+// T-063: the layout is always picked from the device; there is no override button and no saved choice.
+if (w.document.getElementById("profileToggle")) failures.push("HUD profile: the layout override button should be gone");
+if (/toyCityHudMode/.test(read("src/input.js").replace(/localStorage\.removeItem\("toyCityHudMode"\)/, "")))
+  failures.push("HUD profile: a saved layout choice must not be read any more");
 if (!w.document.body.classList.contains("hud-desktop"))
-  failures.push("HUD profile: Auto did not select desktop in the wide, fine-pointer test viewport");
-profileButton.click(); // Auto -> Desktop
-if (!w.document.body.classList.contains("hud-desktop"))
-  failures.push("HUD profile: Desktop override did not apply");
-profileButton.click(); // Desktop -> Mobile
-if (!w.document.body.classList.contains("hud-mobile"))
-  failures.push("HUD profile: Mobile override did not apply");
-profileButton.click(); // Mobile -> Auto
-if (!w.document.body.classList.contains("hud-desktop"))
-  failures.push("HUD profile: returning to Auto did not re-detect the desktop viewport");
+  failures.push("HUD profile: wide, fine-pointer test viewport should get the desktop layout");
+{
+  const wide = w.innerWidth;
+  Object.defineProperty(w, "innerWidth", { value: 390, configurable: true });
+  w.dispatchEvent(new w.Event("resize"));
+  if (!w.document.body.classList.contains("hud-mobile") || w.document.body.classList.contains("hud-desktop"))
+    failures.push("HUD profile: a phone-width viewport should get the mobile layout");
+  Object.defineProperty(w, "innerWidth", { value: wide, configurable: true });
+  w.dispatchEvent(new w.Event("resize"));
+  if (!w.document.body.classList.contains("hud-desktop"))
+    failures.push("HUD profile: back to a wide viewport should return to the desktop layout");
+}
 
 // Releasing a swipe must not cancel a brake button held by another finger.
 run("touch.brake=true; swipeTouch.brake=true; releaseSwipe()", "touch-source-check");
