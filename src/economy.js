@@ -93,7 +93,11 @@ function applyUpgrade(v, tier) {
 function atUpgradePad() {
   if (onFoot || !controlled) return false;
   const r = upgradeRamp;
-  return Math.abs(controlled.x - r.x) < 3.55 && controlled.z > 26.0 && controlled.z < 31.8;
+  return (
+    Math.abs(controlled.x - r.x) < upgradePad.acceptHalfX &&
+    controlled.z > upgradePad.acceptZ0 &&
+    controlled.z < upgradePad.acceptZ1
+  );
 }
 // ---------------------------------------------------------------------------
 // T-043: gentle help to stop on the gold pad, and a close button for the panel.
@@ -107,7 +111,7 @@ const PAD_ASSIST_REST_RADIUS = 2.2; // most of the pad: the car stops where it i
 const PAD_ASSIST_SIDE_RATE = 0.7; // units/s sideways drift toward the center line
 const PAD_ASSIST_DAMPING = 1.6; // 1/s slowing everywhere in range...
 const PAD_ASSIST_DAMPING_CENTER = 2.6; // ...plus up to this much more near the center
-const padCenter = { x: upgradeRamp.x, z: 28.9 }; // middle of the area atUpgradePad() accepts
+const padCenter = { x: upgradeRamp.x, z: upgradePad.centerZ }; // middle of the area atUpgradePad() accepts
 let upgradePanelDismissed = false;
 // Floating arrow over the tuning pad (owner playtest 2026-11-28: the pad did not say what it was).
 // A chunky green arrow pointing up ("upgrade") with a white outline, bobbing and turning. It hides
@@ -141,15 +145,15 @@ function drawUpgradeArrow(vp) {
 function nearUpgradePad(v) {
   return (
     !!v &&
-    Math.abs(v.x - upgradeRamp.x) < 6.3 &&
-    v.z > 22.5 &&
-    v.z < 35.5
+    Math.abs(v.x - upgradeRamp.x) < upgradePad.panelHalfX &&
+    v.z > upgradePad.panelZ0 &&
+    v.z < upgradePad.panelZ1
   );
 }
 // The assist area starts at the top of the ramp (a little before the panel appears), so a car
 // that rolls slowly over the crest is helped onto the pad sooner.
 function inPadAssistArea(v) {
-  return Math.abs(v.x - upgradeRamp.x) < 6.3 && v.z > upgradeRamp.crestZ && v.z < 35.5;
+  return Math.abs(v.x - upgradeRamp.x) < upgradePad.panelHalfX && v.z > upgradeRamp.crestZ && v.z < upgradePad.panelZ1;
 }
 function upgradePadAssist(v, dt, driving) {
   if (driving || onFoot || v !== controlled || v.grounded === false || upgradePanelDismissed) return;

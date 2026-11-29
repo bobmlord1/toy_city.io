@@ -8,67 +8,60 @@
 // The city uses a flat baseplate beneath its buildings, ramps and modular street kit.
 const MPH_PER_MS = 2.2369362920544;
 const MPH_TO_MS = 1 / MPH_PER_MS;
-// The tuning feature is a molded tabletop ramp on a deliberately flat terrain pad.
-// Its surface is separate from terrainH(), so the surrounding landscape stays level.
-const upgradeRamp = {
-  id: "upgrade",
-  x: 32,
-  halfWidth: 5.2,
-  // Moved 6 units toward -z in v0.28.1: its far end used to poke 3.5 units into the sidewalk
-  // of the street at z = 55. Every pad number below and in economy.js moved with it.
-  startZ: 14,
-  crestZ: 20,
-  flatEndZ: 34,
-  endZ: 40,
-  rise: 1.25,
-  flatY: 0,
-};
-// The gold tuning pad on the upgrade ramp deck. Pad and stripes sit above the deck surface, so
-// anything drawn on the ramp (like shadows) must clear stripeLift + stripeHeight.
-const upgradePad = {
-  halfWidth: 3.85,
-  z0: 25.2,
-  z1: 31.2,
-  deckLift: 0.16,
-  stripeLift: 0.19,
-  stripeHeight: 0.025,
-};
-// Extra stunt ramps are toy props with matching drive-surface profiles. Keep their
-// footprints clear of buildings and trees when adding new scenery.
+// T-055: ramps are reusable assets. makeRamp() turns a position and a shape into the ramp record
+// every system reads (drive surface, mesh, shadows, minimap, activities). Ramps run along +z:
+// an up slope of length up, a flat deck of length flat, a down slope of length down.
+// style picks how it is drawn (RAMP_STYLES in world_city.js): "tuning" or "stunt".
+function makeRamp(id, x, startZ, { halfWidth, rise, up = 6, flat = 6, down = 6, style = "stunt", color = null }) {
+  return {
+    id,
+    x,
+    halfWidth,
+    startZ,
+    crestZ: startZ + up,
+    flatEndZ: startZ + up + flat,
+    endZ: startZ + up + flat + down,
+    rise,
+    style,
+    color,
+    flatY: 0,
+  };
+}
+// The tuning ramp: a long blue tabletop ramp carrying the gold tuning pad. Move it by changing
+// x and startZ here only; the pad, its stripes, the stop assist, the upgrade panel area, the
+// shadows and the floating arrow all follow (tuningPadLayout below).
+// (v0.28.1 moved it from startZ 20 to 14: its far end ran into the sidewalk at z = 55.)
+const upgradeRamp = makeRamp("upgrade", 32, 14, { halfWidth: 5.2, rise: 1.25, up: 6, flat: 14, down: 6, style: "tuning" });
+// The gold tuning pad on the tuning ramp's deck, measured from the ramp's start. Pad and stripes
+// sit above the deck surface, so anything drawn on the ramp (like shadows) must clear
+// stripeLift + stripeHeight.
+function tuningPadLayout(r) {
+  const s = r.startZ;
+  return {
+    halfWidth: 3.85, // the gold pad
+    z0: s + 11.2,
+    z1: s + 17.2,
+    deckLift: 0.16,
+    stripeLift: 0.19,
+    stripeHeight: 0.025,
+    stripeZ0: s + 12.0, // first stripe; one every 1.25 while below stripeZ1
+    stripeZ1: s + 16.8,
+    centerZ: s + 14.9, // where the stop assist pulls toward
+    acceptHalfX: 3.55, // atUpgradePad(): stopped within this box
+    acceptZ0: s + 12.0,
+    acceptZ1: s + 17.8,
+    panelHalfX: 6.3, // nearUpgradePad() / stop assist area
+    panelZ0: s + 8.5,
+    panelZ1: s + 21.5,
+  };
+}
+const upgradePad = tuningPadLayout(upgradeRamp);
+// Stunt ramps: shorter toy ramps in contrasting colours. Keep their footprints clear of
+// buildings and trees (the map grid does this for anything placed after them).
 const stuntRamps = [
-  {
-    id: "west-stunt",
-    x: -78,
-    halfWidth: 4.6,
-    startZ: -126,
-    crestZ: -120,
-    flatEndZ: -114,
-    endZ: -108,
-    rise: 1.85,
-    color: [0.98, 0.36, 0.12],
-  },
-  {
-    id: "east-stunt",
-    x: 78,
-    halfWidth: 4.8,
-    startZ: -32,
-    crestZ: -26,
-    flatEndZ: -20,
-    endZ: -14,
-    rise: 2.15,
-    color: [0.13, 0.72, 0.77],
-  },
-  {
-    id: "north-stunt",
-    x: -74,
-    halfWidth: 4.5,
-    startZ: 76,
-    crestZ: 82,
-    flatEndZ: 88,
-    endZ: 94,
-    rise: 1.75,
-    color: [0.75, 0.36, 0.92],
-  },
+  makeRamp("west-stunt", -78, -126, { halfWidth: 4.6, rise: 1.85, color: [0.98, 0.36, 0.12] }),
+  makeRamp("east-stunt", 78, -32, { halfWidth: 4.8, rise: 2.15, color: [0.13, 0.72, 0.77] }),
+  makeRamp("north-stunt", -74, 76, { halfWidth: 4.5, rise: 1.75, color: [0.75, 0.36, 0.92] }),
 ];
 const allRamps = [upgradeRamp, ...stuntRamps];
 // City-wide coordinate grid and shared street-kit dimensions.
@@ -130,7 +123,6 @@ function registerStreetCollider(x, z, widthX, widthZ, topY) {
 function baseTerrainH() {
   return 0;
 }
-upgradeRamp.flatY = 0;
 function terrainH() {
   return 0;
 }

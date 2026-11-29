@@ -1,4 +1,4 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.29.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.30.0
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -180,3 +180,6 @@ Version 0.29.0:
 - Get unstuck: if your car is stuck and won't move for a few seconds while you try to drive, a big GET UNSTUCK button appears (or press R). It puts you back on the nearest road.
 - The three cars drive differently: the compact is quick and turns tight, the pickup is fastest on a straight and knocks crates flying, and the semi is slow to start but smashes a crate in one big hit and barely notices crashes.
 - The backyard flowers are now short, closed tulips in bright colours, easier to see on phones.
+
+Version 0.30.0:
+- Behind the scenes: the city is now built from data. Buildings, ramps, trees, rocks and props all record their spot on one shared map, so nothing can be placed on top of anything else. Ramps (including the tuning ramp) can be moved by changing one line, and a new smashable prop is one entry in a list. The city itself looks and plays exactly the same.

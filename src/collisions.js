@@ -80,7 +80,7 @@ function spawnPropDebris(p, kind, impact) {
     const a = Math.random() * Math.PI * 2,
       side = 0.8 + Math.random() * 3.8;
     debris.push({
-      model: debrisModels[kind] || debrisModels.crate,
+      model: (PROP_TYPES[kind] && PROP_TYPES[kind].debris) || debrisModels[kind] || debrisModels.crate,
       x: p.x + (Math.random() - 0.5) * 0.5,
       y: p.y + 0.45 + Math.random() * 0.65,
       z: p.z + (Math.random() - 0.5) * 0.5,
@@ -109,7 +109,7 @@ function damageProp(p, impact, rammer) {
     if (rammer === controlled && p.type !== "monster") sfxVaried("smash", clamp(impact / 10, 0.5, 1));
     spawnPropDebris(p, p.type, impact);
     // Event props (the City Under Attack creature) set smashCash: 0 and pay through the event.
-    const reward = p.smashCash ?? 18;
+    const reward = p.smashCash ?? (PROP_TYPES[p.type] ? PROP_TYPES[p.type].cash : 18);
     if (rammer === controlled && reward > 0) {
       cash += reward;
       updateCashUI();

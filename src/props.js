@@ -6,18 +6,22 @@
 // =============================================================================
 
 const props = [];
+// T-055: prop types. Adding a new smashable prop is one entry here (plus its model and debris
+// mesh in vehicles.js): mass and radius for physics, hp for how hard it is to break (a clean
+// stock-car ram does about 4.5), cash paid when the player breaks it, shadow height.
+const PROP_TYPES = {
+  crate: { model: crateModel, debris: debrisModels.crate, mass: 34, radius: 0.72, hp: 9.5, cash: 18, shadowHeight: 1.0 },
+  barrel: { model: barrelModel, debris: debrisModels.barrel, mass: 16, radius: 0.48, hp: 5.0, cash: 18, shadowHeight: 1.1 },
+};
 // True when a prop may be placed here: off the street corridors and clear of ramps.
 function propSpotAllowed(x, z) {
-  return !(
-    isNearAnyRamp(x, z, 0.8) ||
-    streetLines.some(
-      (s) => Math.abs(x - s) < SIDEWALK_OUTER + 1.0 || Math.abs(z - s) < SIDEWALK_OUTER + 1.0,
-    )
-  );
+  return !mapBlocked(x, z, 0, 0, { ramp: 0.8, street: 1.0 }); // shared map grid (map_grid.js)
 }
 // Returns the new prop, or null when the spot is not allowed (activities keep the reference).
 function addProp(type, x, z) {
   if (!propSpotAllowed(x, z)) return null;
+  const t = PROP_TYPES[type];
+  if (!t) throw new Error("Unknown prop type: " + type);
   const prop = {
     type,
     x,
@@ -27,13 +31,14 @@ function addProp(type, x, z) {
     vz: 0,
     yaw: (x * z) % 1,
     roll: 0,
-    mass: type === "barrel" ? 16 : 34,
-    radius: type === "barrel" ? 0.48 : 0.72,
+    mass: t.mass,
+    radius: t.radius,
     // A normal-speed clean ram should break a barrel in roughly two hits and a crate in three.
-    hp: type === "barrel" ? 5.0 : 9.5,
+    hp: t.hp,
     broken: false,
   };
   props.push(prop);
+  if (!started) mapClaim("prop", x, z, 0, 0, prop); // map at load (map_grid.js); not runtime props
   return prop;
 }
 for (let i = 0; i < 9; i++)

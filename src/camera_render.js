@@ -143,7 +143,7 @@ function drawWorld(dt) {
     // T-048: ordinary crates and barrels beyond PROP_DRAW_DISTANCE are a pixel or two; skip them.
     // Event props (they have p.model: the creature, the chest) are always drawn.
     if (!p.model && Math.abs(p.x - camera.x) + Math.abs(p.z - camera.z) > PROP_DRAW_DISTANCE) continue;
-    const mesh = p.model || (p.type === "barrel" ? barrelModel : crateModel); // p.model: event props
+    const mesh = p.model || PROP_TYPES[p.type].model; // p.model: event props (creature, chest)
     draw(mesh, modelMatrix(p.x, p.y, p.z, p.yaw), vp, [camera.x, camera.y, camera.z]);
   }
   for (const d of debris) {

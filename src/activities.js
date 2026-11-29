@@ -607,7 +607,7 @@ function validateActivityDefs() {
       for (const t of def.targets || []) {
         const x = s.x + t.dx,
           z = s.z + t.dz;
-        if (t.type !== "barrel" && t.type !== "crate")
+        if (!PROP_TYPES[t.type])
           problems.push(def.id + ": unknown target type " + t.type);
         if (!propSpotAllowed(x, z)) problems.push(def.id + ": target at " + x + "," + z + " is on a street or ramp");
         for (const b of buildingColliders)

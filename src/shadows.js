@@ -148,7 +148,7 @@ function drawShadows(vp) {
       hw: p.radius * 0.88,
       hl: p.radius * 0.88,
       yaw: p.yaw,
-      height: p.type === "barrel" ? 1.1 : 1.0,
+      height: (PROP_TYPES[p.type] && PROP_TYPES[p.type].shadowHeight) || 1.0,
       alpha: 0.23,
       useDriveSurface: true,
     });
