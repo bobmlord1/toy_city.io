@@ -318,6 +318,13 @@ Why: a young driver can wedge the car against buildings or props with no quick w
 Done when: a button appears only after the car has not moved for several seconds while the player tries to drive; pressing it (or R) puts the car back on the nearest clear road, facing along it; it never shows during normal driving.
 Status: implemented in v0.29.0; awaiting owner playtest.
 
+### T-055 Data-driven map, phase 1
+Assigned to: Claude. Owner asked 2026-11-28 ("let's do phase 1, the randomization can be deferred").
+Files: `src/map_grid.js` (new), `tools/map_snapshot.js` (new), `src/world_config.js`, `src/world_city.js`, `src/props.js`, `src/events.js`, `src/economy.js`, `src/camera_render.js`, `src/shadows.js`, `src/collisions.js`, `src/activities.js`, `index.html`, `tools/smoke_test.js`, docs.
+Why: make new props and scenery easy to add and set up for semi-random maps later.
+Done when: one shared grid decides where things may go; ramps (including the tuning ramp with its pad and functions) are reusable and placed by one line; props, trees and rocks come from registries; the map is unchanged (snapshot identical).
+Status: implemented in v0.30.0; awaiting owner review. Phase 2 (semi-random maps) deferred.
+
 ## Unnumbered backlog
 
 - Discussion, not a task (owner note 2026-11-28): how quickly upgrades max out has the owner thinking about some kind of run-based gameplay. Talk it through before any design or code.

@@ -93,15 +93,10 @@ const EVENT_LAWN_CLEARANCE = 12; // room for the large creature (radius 8.6) plu
 function eventLawnSiteClear(x, z) {
   if (Math.abs(x) > WORLD_HALF - 30 || Math.abs(z) > WORLD_HALF - 30) return false;
   if (!propSpotAllowed(x, z) || isNearAnyRamp(x, z, EVENT_LAWN_CLEARANCE)) return false;
-  for (const line of streetLines)
-    if (Math.abs(x - line) < SIDEWALK_OUTER + 10 || Math.abs(z - line) < SIDEWALK_OUTER + 10)
-      return false;
-  for (const b of buildingColliders) {
-    const dx = Math.max(Math.abs(x - b.x) - b.hw, 0),
-      dz = Math.max(Math.abs(z - b.z) - b.hl, 0);
-    if (Math.hypot(dx, dz) < EVENT_LAWN_CLEARANCE) return false;
-  }
-  for (const p of props) if (Math.hypot(p.x - x, p.z - z) < EVENT_LAWN_CLEARANCE + 2) return false;
+  // Shared map grid (map_grid.js): street corridors, buildings and rocks, starting props.
+  if (mapBlocked(x, z, 0, 0, { street: 10 })) return false;
+  if (mapNear(x, z, ["building", "rock"], EVENT_LAWN_CLEARANCE)) return false;
+  if (mapNear(x, z, ["prop"], EVENT_LAWN_CLEARANCE + 2)) return false;
   for (const def of activityDefs) {
     const s = activityStart(def);
     if (Math.hypot(s.x - x, s.z - z) < EVENT_LAWN_CLEARANCE + ACTIVITY_ZONE_RADIUS + 8) return false;

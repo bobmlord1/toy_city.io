@@ -795,3 +795,16 @@ Done:
 - TASKS statuses per the owner: T-034, T-050, T-051, T-044, T-046, T-049, T-026 done; T-047 tentatively done; run-based gameplay idea noted as a discussion item.
 - Tests: smoke test covers the button (parked: no; wall push: not too soon, then yes; fix puts the car on a clear street; trailer lined up), handling order, stars and a real semi crate hit; six deliberate breakages each failed it. Two older tests made sturdier: the 35 mph pad test now starts at the foot of the ramp (a run-up from further back clipped the building beside the ramp's line), and the creature-ram test returns the creature to its spot before each ram. Soak test clean.
 Not verified: how the new handling feels with keyboard and touch, the button's look and placement on each device.
+
+### 2026-11-28 | Claude -> All | CLAIM T-055 (data-driven map, phase 1)
+Files: `src/map_grid.js` (new), `tools/map_snapshot.js` (new), `src/world_config.js`, `src/world_city.js`, `src/props.js`, `src/events.js`, `src/economy.js`, `src/camera_render.js`, `src/shadows.js`, `src/collisions.js`, `src/activities.js`, `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+
+### 2026-11-28 | Claude -> All | HANDOFF T-055 (v0.30.0)
+Status: partial (done; owner review needed)
+Done:
+- Shared map grid (`src/map_grid.js`): streets, ramps, buildings, rocks, trees and starting props claim footprints; building, tree, rock, prop and event lawn placement all ask the grid.
+- Ramps as assets: `makeRamp` plus `RAMP_STYLES`/`buildRampMesh`; the tuning pad is `tuningPadLayout(upgradeRamp)`, and economy and the smoke tests read it, so the tuning ramp moves with one line (tried at (30, 12): all tests pass).
+- `PROP_TYPES` registry (model, debris, mass, radius, hp, cash, shadow height) replacing the barrel/crate checks; `SCENERY_TYPES` for trees and rocks.
+- `tools/map_snapshot.js` proves the city is unchanged: "Map identical: 11 parts match" (meshes, 195 buildings, shadow casters, 196 props, ramps, pad, activities, lawn sites, road spots, heights).
+- Smoke test: no overlapping footprints (buildings, trees, rocks, props, ramps, streets), all ramps claimed, registry used for a new prop type (stats and smash cash), unknown type errors, pad derived from its ramp. Deliberate breakages fail it.
+Not verified: nothing visual should change, but no browser look was taken. Phase 2 (semi-random maps) not started, as agreed.

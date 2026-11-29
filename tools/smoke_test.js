@@ -698,11 +698,11 @@ const geometryProblems = get(`(() => {
   // Shadows on ramps must stay above the surface they fall on (deck, tuning pad and its stripes).
   const surface = (x, z) => {
     let y = driveSurfaceH(x, z) - 0.005;
-    if (Math.abs(x - upgradeRamp.x) <= 3.85 && z >= 25.2 && z <= 31.2)
+    if (Math.abs(x - upgradeRamp.x) <= upgradePad.halfWidth && z >= upgradePad.z0 && z <= upgradePad.z1)
       y = terrainH(x, z) + rampProfile(x, z) + 0.215;
     return y;
   };
-  const spots = [[upgradeRamp.x, 28.2, 0], [upgradeRamp.x, 28.2, 0.7]];
+  const spots = [[upgradeRamp.x, upgradeRamp.startZ + 14.2, 0], [upgradeRamp.x, upgradeRamp.startZ + 14.2, 0.7]];
   for (const r of allRamps)
     for (const z of [r.startZ + 1, r.crestZ, (r.crestZ + r.flatEndZ) / 2, r.flatEndZ, r.endZ - 1])
       for (const dx of [0, r.halfWidth * 0.6])
@@ -1279,14 +1279,15 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
     v.yawRate = 0; v.grounded = true; v.y = driveSurfaceH(v.x, v.z); })()`, "pad");
   const padState = () => get("({z: playerCar.z, speed: Math.hypot(playerCar.vx, playerCar.vz), onPad: atUpgradePad(), panel: document.getElementById('upgradePanel').classList.contains('show')})");
   const ux = get("upgradeRamp.x");
+  const R0 = get("upgradeRamp.startZ"); // T-055: every position below is measured from the ramp start
   // Earlier checks left this car heavily upgraded (Reward Ring); test as a stock car, then restore.
   run(`window.__padSaved = {maxSpeed: playerCar.maxSpeed, accel: playerCar.accel, top: playerCar.topSpeedLevel, acc: playerCar.accelerationLevel};
     playerCar.topSpeedLevel = 0; playerCar.accelerationLevel = 0; playerCar.accel = playerCar.baseAccel;
     playerCar.maxSpeed = __padSaved.maxSpeed - __padSaved.top * 5 * MPH_TO_MS; upgradePanelDismissed = false;`, "pad");
   // Full speed onto the ramp, letting go of the gas late: without help the car overshoots.
-  // Measured: releasing at z 14 to 28 stops on the pad 8 of 8 times with the assist, 3 of 8 without.
-  for (const releaseAt of [22, 26]) {
-    padPlace(ux, 10, 0, 0);
+  // Measured: releasing 0 to 14 past the ramp start stops on the pad 8 of 8 times with the assist, 3 of 8 without.
+  for (const releaseAt of [R0 + 8, R0 + 12]) {
+    padPlace(ux, R0 - 4, 0, 0);
     key("keydown", "w", "KeyW");
     for (let i = 0; i < 600 && get("playerCar.z") < releaseAt; i++) step(1);
     key("keyup", "w", "KeyW");
@@ -1298,34 +1299,34 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   run("playerCar.maxSpeed += 15 * MPH_TO_MS;", "pad");
   // Starts at the foot of the ramp already at full speed (a run-up from further back clips the
   // corner of the building beside the ramp's line).
-  padPlace(ux, 12.5, 0, get("playerCar.maxSpeed"));
+  padPlace(ux, R0 - 1.5, 0, get("playerCar.maxSpeed"));
   key("keydown", "w", "KeyW");
-  for (let i = 0; i < 900 && get("playerCar.z") < 26; i++) step(1);
+  for (let i = 0; i < 900 && get("playerCar.z") < R0 + 12; i++) step(1);
   key("keyup", "w", "KeyW");
   step(420);
-  if (!padState().onPad || padState().speed > 1.2) failures.push("Tuning pad: a 35 mph car letting go at z 26 did not stop on the pad (" + JSON.stringify(padState()) + ")");
+  if (!padState().onPad || padState().speed > 1.2) failures.push("Tuning pad: a 35 mph car letting go 12 past the ramp start did not stop on the pad (" + JSON.stringify(padState()) + ")");
   run("playerCar.maxSpeed -= 15 * MPH_TO_MS;", "pad");
-  for (const [label, z, yaw] of [["slowly from the ramp start", 21, 0], ["slowly from the far end", 36, Math.PI]]) {
+  for (const [label, z, yaw] of [["slowly from the ramp start", R0 + 7, 0], ["slowly from the far end", R0 + 22, Math.PI]]) {
     padPlace(ux, z, yaw, 2);
     step(360);
     const ps = padState();
     if (!ps.onPad || ps.speed > 1.2) failures.push("Tuning pad: coasting in " + label + " did not settle on the pad (" + JSON.stringify(ps) + ")");
   }
   // Driving off from a standstill on the pad is not held back at all.
-  const acrossRun = (assist) => { padPlace(ux, 27, 0, 0); if (!assist) run("window.__padAssist = upgradePadAssist; upgradePadAssist = () => {};", "pad");
+  const acrossRun = (assist) => { padPlace(ux, R0 + 13, 0, 0); if (!assist) run("window.__padAssist = upgradePadAssist; upgradePadAssist = () => {};", "pad");
     key("keydown", "w", "KeyW"); step(150); key("keyup", "w", "KeyW"); const ps = padState(); if (!assist) run("upgradePadAssist = window.__padAssist;", "pad"); return ps; };
   const withAssist = acrossRun(true), withoutAssist = acrossRun(false);
   if (Math.abs(withAssist.z - withoutAssist.z) > 0.01 || Math.abs(withAssist.speed - withoutAssist.speed) > 0.01)
     failures.push("Tuning pad: the assist held back a car driving off with the gas");
   // Settled on the pad, gas or reverse drives away.
   for (const k of ["w", "s"]) {
-    padPlace(ux, 24, 0, 3); step(240);
+    padPlace(ux, R0 + 10, 0, 3); step(240);
     key("keydown", k, "Key" + k.toUpperCase()); step(150); key("keyup", k, "Key" + k.toUpperCase());
     if (get("nearUpgradePad(playerCar)")) failures.push("Tuning pad: holding " + k.toUpperCase() + " did not leave the pad area");
   }
   // The close button hides the panel and lets the car roll; Escape works too; leaving resets it.
   run("upgradePanelDismissed = false;", "pad");
-  padPlace(ux, 24, 0, 3); step(240);
+  padPlace(ux, R0 + 10, 0, 3); step(240);
   if (!padState().panel) failures.push("Tuning pad: the panel did not show on the pad");
   w.document.getElementById("upgradeClose").dispatchEvent(new w.Event("click", { bubbles: true }));
   step(2);
@@ -1334,7 +1335,7 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (closed || padState().panel) failures.push("Tuning pad: the close button did not hide the panel");
   if (padState().speed < 1.5) failures.push("Tuning pad: the assist kept pulling after the panel was closed");
   run(`playerCar.x = ${ux}; playerCar.z = 70; playerCar.vx = playerCar.vz = 0;`, "pad"); step(3);
-  padPlace(ux, 24, 0, 3); step(240);
+  padPlace(ux, R0 + 10, 0, 3); step(240);
   if (!padState().panel) failures.push("Tuning pad: the panel did not come back after leaving and returning");
   w.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
   step(2);
@@ -1771,6 +1772,62 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (!semiHit) failures.push("Handling: a full-speed semi hit should break a crate (weight is not reaching damageProp)");
   const st = h.stars;
   if (st[0].turning !== 3 || st[2].turning !== 1 || st[2].strength !== 3 || st[0].strength !== 1 || st[0].speed !== 3 || st[2].speed !== 1) failures.push("Handling: start screen stars do not match the handling " + JSON.stringify(st));
+}
+
+// ---- T-055: data-driven map (shared grid, ramp assets, prop and scenery registries) ----
+{
+  const g = get(`(() => {
+    const over = (a, b, m = 0) => Math.abs(a.cx - b.cx) < a.hx + b.hx + m && Math.abs(a.cz - b.cz) < a.hz + b.hz + m;
+    const bad = [];
+    const blds = mapItems("building"), trees = mapItems("tree"), rocks = mapItems("rock"), props0 = mapItems("prop");
+    const ramps = mapItems("ramp"), streets = mapItems("street");
+    for (let i = 0; i < blds.length; i++) for (let j = i + 1; j < blds.length; j++) if (over(blds[i], blds[j])) bad.push("building/building " + blds[i].ref.id + " " + blds[j].ref.id);
+    for (const t of trees.concat(rocks)) {
+      for (const b of blds) if (over(t, b)) bad.push(t.kind + "/building");
+      for (const r of ramps) if (over(t, r)) bad.push(t.kind + "/ramp");
+      for (const s of streets) if (Math.abs(t.cx - s.cx) < s.hx && Math.abs(t.cz - s.cz) < s.hz) bad.push(t.kind + "/street");
+    }
+    for (const p of props0) for (const r of ramps) if (over(p, r)) bad.push("prop/ramp");
+    for (const r of ramps) for (const b of blds) if (over(r, b)) bad.push("ramp/building " + r.ref.id);
+    const rampIds = ramps.map(r => r.ref.id).sort();
+    return { bad: bad.slice(0, 5), nBad: bad.length, counts: [blds.length, trees.length, rocks.length, props0.length, streets.length], rampIds,
+      propTypesOk: props.every(p => p.type === "monster" || p.model || PROP_TYPES[p.type]),
+      scenery: SCENERY_TYPES.map(t => t.id) };
+  })()`);
+  if (g.nBad) failures.push("Map grid: " + g.nBad + " overlapping footprints, e.g. " + JSON.stringify(g.bad));
+  if (g.counts.some(n => n === 0)) failures.push("Map grid: a kind claimed nothing " + JSON.stringify(g.counts));
+  if (JSON.stringify(g.rampIds) !== JSON.stringify(["east-stunt", "north-stunt", "upgrade", "west-stunt"])) failures.push("Map grid: ramps not all claimed " + JSON.stringify(g.rampIds));
+  if (!g.propTypesOk) failures.push("Prop registry: a prop has a type missing from PROP_TYPES");
+  if (g.scenery.join() !== "tree,rock") failures.push("Scenery registry: expected tree and rock entries");
+
+  // A new prop type is one registry entry: it gets its stats, model, shadow and smash cash from there.
+  const np = get(`(() => {
+    PROP_TYPES.testcone = { model: barrelModel, debris: debrisModels.barrel, mass: 7, radius: 0.3, hp: 3.2, cash: 41, shadowHeight: 0.6 };
+    let p = null;
+    for (const q of props.slice()) { if (p) break; for (const d of [1.6, -1.6]) { p = addProp("testcone", q.x + d, q.z); if (p) break; } }
+    if (!p) return null;
+    const out = { mass: p.mass, radius: p.radius, hp: p.hp };
+    const cash0 = cash, im0 = controlled.impactMultiplier; controlled.impactMultiplier = 1;
+    p.hp = 0.01; const broke = damageProp(p, 12, controlled);
+    out.broke = broke; out.paid = cash - cash0;
+    props.splice(props.indexOf(p), 1); cash = cash0; controlled.impactMultiplier = im0; delete PROP_TYPES.testcone;
+    let threw = false; try { addProp("no-such-prop", 0, 0); } catch (e) { threw = true; }
+    out.threw = threw;
+    return out;
+  })()`);
+  if (!np) failures.push("Prop registry: could not place a test prop");
+  else {
+    if (np.mass !== 7 || np.radius !== 0.3 || np.hp !== 3.2) failures.push("Prop registry: addProp ignored the registry stats " + JSON.stringify(np));
+    if (!np.broke || np.paid < 41) failures.push("Prop registry: smash cash should come from the registry " + JSON.stringify(np));
+    if (!np.threw) failures.push("Prop registry: an unknown prop type should be an error, not a silent crate");
+  }
+
+  // The tuning pad is laid out from its ramp, so moving the ramp moves the pad with it.
+  const pad = get(`(() => { const r = makeRamp("t", 100, 50, { halfWidth: 5.2, rise: 1.25, flat: 14, style: "tuning" }); const l = tuningPadLayout(r);
+    return { r, l, cur: [padCenter.x - upgradeRamp.x, padCenter.z - upgradeRamp.startZ, upgradePad.acceptZ0 - upgradeRamp.startZ] }; })()`);
+  if (pad.r.endZ !== 76 || pad.r.crestZ !== 56 || pad.r.flatEndZ !== 70) failures.push("Ramp asset: makeRamp segment lengths wrong " + JSON.stringify(pad.r));
+  if (Math.abs(pad.l.centerZ - 64.9) > 1e-9 || Math.abs(pad.l.acceptZ0 - 62) > 1e-9) failures.push("Ramp asset: pad layout does not follow the ramp " + JSON.stringify(pad.l));
+  if (pad.cur[0] !== 0 || Math.abs(pad.cur[1] - 14.9) > 1e-9 || Math.abs(pad.cur[2] - 12) > 1e-9) failures.push("Ramp asset: live pad is not derived from upgradeRamp " + JSON.stringify(pad.cur));
 }
 
 if (failures.length) {

@@ -20,69 +20,70 @@ for (let x = -24; x < -7; x += 5) {
   const y = terrainH(x, 15) + 0.25;
   worldB.box(x - 0.08, y, 7, x + 0.08, y + 0.01, 24, [0.82, 0.82, 0.72]);
 }
-// A toy-blue tabletop ramp: shallow up-slope, flat upgrade deck, shallow down-slope.
-// The terrain underneath remains flat; driveSurfaceH() supplies the matching contact profile.
-worldB.useMaterial(0.22, 0.025, 0);
-{
-  const r = upgradeRamp,
-    left = r.x - r.halfWidth,
+// T-055: every ramp is drawn by one builder from its record (makeRamp in world_config.js) and a
+// style. The tuning style is the long toy-blue tabletop; the stunt style uses the ramp's own
+// colour. The surface the cars drive on comes from the same record (driveSurfaceH), so a ramp
+// added to allRamps is drawn and drivable with no other code.
+const RAMP_STYLES = {
+  tuning: {
+    material: [0.22, 0.025, 0],
+    deck: () => [0.12, 0.43, 0.7],
+    cheek: [0.075, 0.27, 0.48],
+    // Deck height from the combined ramp profile, 0.08 above it; slope from the profile alone.
+    deckY: (r, z, inner) => terrainH(r.x, z) + rampProfile(r.x, z) + 0.08,
+    slope: (r, z0, z1) => (rampProfile(r.x, z1 - 0.001) - rampProfile(r.x, z0 + 0.001)) / (z1 - z0),
+    edge: { material: [0.18, 0, 0], color: [0.99, 0.73, 0.12], from: 1.2, toEnd: 0.4, inset: 0.18, hx: 0.14, hz: 0.34, h: 0.16,
+      y: (r, x, z) => terrainH(x, z) + rampProfile(x, z) + 0.09 },
+  },
+  stunt: {
+    material: [0.2, 0.015, 0],
+    deck: (r) => r.color,
+    cheek: [0.12, 0.19, 0.27],
+    deckY: (r, z, inner) => terrainH(r.x, z) + profileForRamp(r, r.x, inner) + 0.075,
+    slope: null, // from the deck heights
+    edge: { material: [0.17, 0, 0], color: [0.99, 0.77, 0.16], from: 1, toEnd: 0.3, inset: 0.16, hx: 0.13, hz: 0.3, h: 0.15,
+      y: (r, x, z) => driveSurfaceH(x, z) + 0.085 },
+  },
+};
+function buildRampMesh(b, r) {
+  const st = RAMP_STYLES[r.style];
+  const left = r.x - r.halfWidth,
     right = r.x + r.halfWidth;
-  const sections = [
+  b.useMaterial(...st.material);
+  for (const [z0, z1] of [
     [r.startZ, r.crestZ],
     [r.crestZ, r.flatEndZ],
     [r.flatEndZ, r.endZ],
-  ];
-  for (const [z0, z1] of sections) {
-    const p0 = rampProfile(r.x, z0 + 0.001),
-      p1 = rampProfile(r.x, z1 - 0.001);
-    const slope = (p1 - p0) / (z1 - z0),
+  ]) {
+    const y0 = st.deckY(r, z0, z0 + 0.001),
+      y1 = st.deckY(r, z1, z1 - 0.001);
+    const slope = st.slope ? st.slope(r, z0, z1) : (y1 - y0) / (z1 - z0),
       normal = normalize([0, 1, -slope]);
-    const y0 = terrainH(r.x, z0) + rampProfile(r.x, z0) + 0.08;
-    const y1 = terrainH(r.x, z1) + rampProfile(r.x, z1) + 0.08;
-    // Top surface and thick blue side cheeks make the ramp read as a separate toy prop.
-    worldB.quad(
-      [left, y0, z0],
-      [left, y1, z1],
-      [right, y1, z1],
-      [right, y0, z0],
-      [0.12, 0.43, 0.7],
-      normal,
-    );
+    // Top surface and thick side cheeks make the ramp read as a separate toy.
+    b.quad([left, y0, z0], [left, y1, z1], [right, y1, z1], [right, y0, z0], st.deck(r), normal);
     const bottom0 = terrainH(r.x, z0) + 0.015,
       bottom1 = terrainH(r.x, z1) + 0.015;
-    worldB.quad(
-      [left, bottom0, z0],
-      [left, bottom1, z1],
-      [left, y1, z1],
-      [left, y0, z0],
-      [0.075, 0.27, 0.48],
-      [-1, 0, 0],
-    );
-    worldB.quad(
-      [right, bottom0, z0],
-      [right, y0, z0],
-      [right, y1, z1],
-      [right, bottom1, z1],
-      [0.075, 0.27, 0.48],
-      [1, 0, 0],
-    );
+    b.quad([left, bottom0, z0], [left, bottom1, z1], [left, y1, z1], [left, y0, z0], st.cheek, [-1, 0, 0]);
+    b.quad([right, bottom0, z0], [right, y0, z0], [right, y1, z1], [right, bottom1, z1], st.cheek, [1, 0, 0]);
   }
-  // Bright yellow edge blocks remain a clear visual guide to the upgrade platform.
-  worldB.useMaterial(0.18, 0, 0);
-  for (const side of [-1, 1]) {
-    for (let z = r.startZ + 1.2; z < r.endZ - 0.4; z += 2.8) {
-      const x = r.x + side * (r.halfWidth - 0.18),
-        y = terrainH(x, z) + rampProfile(x, z) + 0.09;
-      worldB.box(x - 0.14, y, z - 0.34, x + 0.14, y + 0.16, z + 0.34, [0.99, 0.73, 0.12]);
+  // Bright yellow edge blocks along both sides.
+  const e = st.edge;
+  b.useMaterial(...e.material);
+  for (const side of [-1, 1])
+    for (let z = r.startZ + e.from; z < r.endZ - e.toEnd; z += 2.8) {
+      const x = r.x + side * (r.halfWidth - e.inset),
+        y = e.y(r, x, z);
+      b.box(x - e.hx, y, z - e.hz, x + e.hx, y + e.h, z + e.hz, e.color);
     }
-  }
-  // The gold tuning pad is centered on the flat middle section, not on either slope.
+}
+// The gold tuning pad and its stripes on the tuning ramp's flat deck (layout: tuningPadLayout).
+function buildTuningPadMesh(b, r) {
   const px0 = r.x - upgradePad.halfWidth,
     px1 = r.x + upgradePad.halfWidth,
     pz0 = upgradePad.z0,
     pz1 = upgradePad.z1;
   const py = (x, z) => terrainH(x, z) + rampProfile(x, z) + upgradePad.deckLift;
-  worldB.quad(
+  b.quad(
     [px0, py(px0, pz0), pz0],
     [px0, py(px0, pz1), pz1],
     [px1, py(px1, pz1), pz1],
@@ -90,87 +91,25 @@ worldB.useMaterial(0.22, 0.025, 0);
     [0.98, 0.75, 0.16],
     [0, 1, 0],
   );
-  worldB.useMaterial(0.15, 0, 0);
-  for (let z = 26.0; z < 30.8; z += 1.25) {
+  b.useMaterial(0.15, 0, 0);
+  for (let z = upgradePad.stripeZ0; z < upgradePad.stripeZ1; z += 1.25) {
     const y = terrainH(r.x, z) + rampProfile(r.x, z) + upgradePad.stripeLift;
-    worldB.box(r.x - 3.25, y, z - 0.1, r.x + 3.25, y + upgradePad.stripeHeight, z + 0.1, [1.0, 0.94, 0.58]);
+    b.box(r.x - 3.25, y, z - 0.1, r.x + 3.25, y + upgradePad.stripeHeight, z + 0.1, [1.0, 0.94, 0.58]);
   }
 }
-// Three smaller stunt ramps use contrasting glossy plastic colors. Their ramps sit
-// directly on the terrain and their contact heights come from the same profile above.
-for (const r of stuntRamps) {
-  const left = r.x - r.halfWidth,
-    right = r.x + r.halfWidth;
-  const sections = [
-    [r.startZ, r.crestZ],
-    [r.crestZ, r.flatEndZ],
-    [r.flatEndZ, r.endZ],
-  ];
-  worldB.useMaterial(0.2, 0.015, 0);
-  for (const [z0, z1] of sections) {
-    const y0 = terrainH(r.x, z0) + profileForRamp(r, r.x, z0 + 0.001) + 0.075;
-    const y1 = terrainH(r.x, z1) + profileForRamp(r, r.x, z1 - 0.001) + 0.075;
-    const slope = (y1 - y0) / (z1 - z0),
-      normal = normalize([0, 1, -slope]);
-    worldB.quad(
-      [left, y0, z0],
-      [left, y1, z1],
-      [right, y1, z1],
-      [right, y0, z0],
-      r.color,
-      normal,
-    );
-    const b0 = terrainH(r.x, z0) + 0.015,
-      b1 = terrainH(r.x, z1) + 0.015;
-    worldB.quad(
-      [left, b0, z0],
-      [left, b1, z1],
-      [left, y1, z1],
-      [left, y0, z0],
-      [0.12, 0.19, 0.27],
-      [-1, 0, 0],
-    );
-    worldB.quad(
-      [right, b0, z0],
-      [right, y0, z0],
-      [right, y1, z1],
-      [right, b1, z1],
-      [0.12, 0.19, 0.27],
-      [1, 0, 0],
-    );
-  }
-  worldB.useMaterial(0.17, 0, 0);
-  for (const side of [-1, 1])
-    for (let z = r.startZ + 1; z < r.endZ - 0.3; z += 2.8) {
-      const x = r.x + side * (r.halfWidth - 0.16),
-        y = driveSurfaceH(x, z) + 0.085;
-      worldB.box(x - 0.13, y, z - 0.3, x + 0.13, y + 0.15, z + 0.3, [0.99, 0.77, 0.16]);
-    }
-}
+buildRampMesh(worldB, upgradeRamp);
+buildTuningPadMesh(worldB, upgradeRamp);
+for (const r of stuntRamps) buildRampMesh(worldB, r);
 
 const buildingColliders = [];
 const staticShadowCasters = [];
 function addBuilding(x, z, w, d, h, color, roof = [0.27, 0.3, 0.31], kind = "house") {
-  if (
-    streetLines.some(
-      (line) =>
-        Math.abs(x - line) < w / 2 + SIDEWALK_OUTER + 1.0 ||
-        Math.abs(z - line) < d / 2 + SIDEWALK_OUTER + 1.0,
-    )
-  )
-    return; // never place a building in a street or sidewalk corridor
-  if (isNearAnyRamp(x, z, Math.max(w, d) * 0.5 + 1.5)) return; // keep landmark and procedural buildings clear of ramp runouts
+  // T-055: placement rules go through the shared map grid (src/map_grid.js).
+  if (mapBlocked(x, z, w / 2, d / 2, { street: 1.0 })) return; // never in a street or sidewalk corridor
+  if (mapBlocked(x, z, 0, 0, { ramp: Math.max(w, d) * 0.5 + 1.5 })) return; // clear of ramp runouts
   const newHW = w / 2 + 0.62,
     newHL = d / 2 + 0.62;
-  if (
-    buildingColliders.some(
-      (b) =>
-        b.kind === "building" &&
-        Math.abs(x - b.x) < newHW + b.hw + 2.2 &&
-        Math.abs(z - b.z) < newHL + b.hl + 2.2,
-    )
-  )
-    return; // avoid overlapping building footprints
+  if (mapBlocked(x, z, newHW, newHL, { building: 2.2 })) return; // no overlapping footprints
   const base = terrainH(x, z),
     buriedBase = base - 28,
     wallH = Math.max(8.5, h * 1.52),
@@ -232,7 +171,7 @@ function addBuilding(x, z, w, d, h, color, roof = [0.27, 0.3, 0.31], kind = "hou
     z + d / 2 + 0.13,
     [0.96, 0.68, 0.24],
   );
-  buildingColliders.push({
+  const collider = {
     id: "building-" + buildingColliders.length,
     x,
     z,
@@ -242,7 +181,9 @@ function addBuilding(x, z, w, d, h, color, roof = [0.27, 0.3, 0.31], kind = "hou
     bottomY: buriedBase,
     topY: wallTop + 0.62,
     kind: "building",
-  });
+  };
+  buildingColliders.push(collider);
+  mapClaim("building", x, z, collider.hw, collider.hl, collider);
   staticShadowCasters.push({
     x,
     z,
@@ -329,81 +270,62 @@ addBuilding(-75, -28, 12, 10, 4.7, [0.97, 0.61, 0.32], [0.68, 0.24, 0.12]);
 }
 // Trees, rocks and roadside details. Scatter them through the expanded districts,
 // while preserving clearance around streets, buildings and stunt ramps.
-worldB.useMaterial(0.96, 0, 5);
-{
-  let seed = 918273;
+// T-055: scenery types. Each entry scatters one kind of scenery over the city from its own seed:
+// sample() picks a spot (and size) from the random stream, blocked() says whether the map grid
+// rules it out, build() draws it and claims its footprint. Adding a new scenery kind is one entry.
+// (The random stream is used in the same order as before, so the city is unchanged.)
+const SCENERY_TYPES = [
+  {
+    id: "tree",
+    count: 420,
+    seed: 918273,
+    material: [0.96, 0, 5],
+    sample: (rand) => ({ x: -425 + rand() * 850, z: -425 + rand() * 850, r: 0.65 + rand() * 0.42 }),
+    blocked: ({ x, z, r }) => mapBlocked(x, z, 0, 0, { street: 1.0, ramp: 2 }) || mapBlocked(x, z, r, r, { building: 2, rock: 2 }),
+    build(b, { x, z, r }) {
+      mapClaim("tree", x, z, r * 0.82, r * 0.82);
+      const y = terrainH(x, z);
+      b.useMaterial(0.28, 0, 5);
+      b.box(x - 0.17, y, z - 0.17, x + 0.17, y + 1.5, z + 0.17, [0.48, 0.25, 0.09]); // trunk
+      b.useMaterial(0.24, 0, 7);
+      b.box(x - r * 0.82, y + 1.08, z - r * 0.82, x + r * 0.82, y + 2.25, z + r * 0.82, [0.1, 0.61, 0.17]);
+      b.box(x - r * 0.62, y + 2.05, z - r * 0.62, x + r * 0.62, y + 3.18, z + r * 0.62, [0.14, 0.69, 0.2]);
+      b.box(x - r * 0.4, y + 2.98, z - r * 0.4, x + r * 0.4, y + 3.92, z + r * 0.4, [0.21, 0.76, 0.24]);
+      b.cylinderY(x, y + 3.92, z, r * 0.2, 0.11, [0.35, 0.84, 0.29], 10);
+    },
+  },
+  {
+    id: "rock",
+    count: 220,
+    seed: 123987,
+    material: [0.94, 0, 3],
+    sample: (rand) => ({ x: -428 + rand() * 856, z: -428 + rand() * 856 }),
+    blocked: ({ x, z }) => mapBlocked(x, z, 0, 0, { building: 2, rock: 2, street: 1.0, ramp: 2 }),
+    build(b, { x, z }, i) {
+      const y = terrainH(x, z);
+      b.box(x - 0.42, y, z - 0.34, x + 0.42, y + 0.45, z + 0.34, [0.48, 0.52, 0.49]);
+      staticShadowCasters.push({ x, z, hw: 0.45, hl: 0.38, yaw: 0, height: 0.5, alpha: 0.16 });
+      // Rocks are solid: cars bump into them like small buildings.
+      const rock = { id: "rock-" + i, x, z, hw: 0.42, hl: 0.34, yaw: 0, kind: "rock" };
+      buildingColliders.push(rock);
+      mapClaim("rock", x, z, rock.hw, rock.hl, rock);
+    },
+  },
+];
+function scatterScenery(b, type) {
+  let seed = type.seed;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  for (let i = 0; i < 420; i++) {
-    const x = -425 + rand() * 850,
-      z = -425 + rand() * 850,
-      r = 0.65 + rand() * 0.42;
-    const onStreet = streetLines.some(
-      (s) => Math.abs(x - s) < SIDEWALK_OUTER + 1.0 || Math.abs(z - s) < SIDEWALK_OUTER + 1.0,
-    );
-    const nearBuilding = buildingColliders.some(
-      (b) => Math.abs(x - b.x) < b.hw + r + 2 && Math.abs(z - b.z) < b.hl + r + 2,
-    );
-    if (onStreet || nearBuilding || isNearAnyRamp(x, z, 2)) continue;
-    const y = terrainH(x, z);
-    worldB.useMaterial(0.28, 0, 5);
-    worldB.box(x - 0.17, y, z - 0.17, x + 0.17, y + 1.5, z + 0.17, [0.48, 0.25, 0.09]);
-    worldB.useMaterial(0.24, 0, 7);
-    worldB.box(
-      x - r * 0.82,
-      y + 1.08,
-      z - r * 0.82,
-      x + r * 0.82,
-      y + 2.25,
-      z + r * 0.82,
-      [0.1, 0.61, 0.17],
-    );
-    worldB.box(
-      x - r * 0.62,
-      y + 2.05,
-      z - r * 0.62,
-      x + r * 0.62,
-      y + 3.18,
-      z + r * 0.62,
-      [0.14, 0.69, 0.2],
-    );
-    worldB.box(
-      x - r * 0.4,
-      y + 2.98,
-      z - r * 0.4,
-      x + r * 0.4,
-      y + 3.92,
-      z + r * 0.4,
-      [0.21, 0.76, 0.24],
-    );
-    worldB.cylinderY(x, y + 3.92, z, r * 0.2, 0.11, [0.35, 0.84, 0.29], 10);
+  b.useMaterial(...type.material);
+  for (let i = 0; i < type.count; i++) {
+    const spot = type.sample(rand);
+    if (type.blocked(spot)) continue;
+    type.build(b, spot, i);
   }
 }
-worldB.useMaterial(0.94, 0, 3);
-{
-  let seed = 123987;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  for (let i = 0; i < 220; i++) {
-    const x = -428 + rand() * 856,
-      z = -428 + rand() * 856;
-    const nearBuilding = buildingColliders.some(
-      (b) => Math.abs(x - b.x) < b.hw + 2 && Math.abs(z - b.z) < b.hl + 2,
-    );
-    const onStreet = streetLines.some(
-      (s) => Math.abs(x - s) < SIDEWALK_OUTER + 1.0 || Math.abs(z - s) < SIDEWALK_OUTER + 1.0,
-    );
-    if (nearBuilding || onStreet || isNearAnyRamp(x, z, 2)) continue;
-    const y = terrainH(x, z);
-    worldB.box(x - 0.42, y, z - 0.34, x + 0.42, y + 0.45, z + 0.34, [0.48, 0.52, 0.49]);
-    staticShadowCasters.push({ x, z, hw: 0.45, hl: 0.38, yaw: 0, height: 0.5, alpha: 0.16 });
-    buildingColliders.push({ id: "rock-" + i, x, z, hw: 0.42, hl: 0.34, yaw: 0, kind: "rock" });
-  }
-}
+for (const type of SCENERY_TYPES) scatterScenery(worldB, type);
 // Street lamps along the crossroad.
 worldB.useMaterial(0.34, 0.72, 6);
 for (let z = -86; z <= 86; z += 22) {
