@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#152a34">
-<title>Toy City · v0.28.0</title>
+<title>Toy City · v0.28.1</title>
 <style>
   :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
   * { box-sizing: border-box; }
@@ -78,7 +78,35 @@
   #startbtn { min-height:48px; border:3px solid #F4F1E8; border-radius:14px; padding:10px 26px; color:#152A34; background:#F4CF59; font:950 16px system-ui; letter-spacing:.08em; cursor:pointer; box-shadow:0 5px 0 #0006; }
   #startbtn:active { transform:translateY(2px); box-shadow:0 3px 0 #0006; }
   #startbtn:disabled { opacity:.7; cursor:default; }
-  @media (max-height:520px) { #startcard { padding:8px 12px 6px; } #startcard h1 { font-size:22px; } #startcard .startblurb { display:none; } #startcard .small { display:none; } #pickName { font-size:17px; } .pickLine { font-size:12px; } .startRow { margin-top:6px; } #startbtn { min-height:40px; padding:6px 20px; } }
+  /* Phones (owner playtest on an iPhone 16e: the card hid the vehicle). Landscape phones get a
+     single strip along the bottom: picker on the left, buttons stacked on the right, no title. */
+  @media (max-height:520px) {
+    #startcover { padding:6px 8px max(6px,env(safe-area-inset-bottom)); }
+    #startcard { width:min(820px,98vw); padding:6px 8px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; gap:8px; border-width:2px; border-radius:16px; }
+    #startcard h1, #startcard .startblurb, #startcard .small, .pickEyebrow, #pickDots { display:none; }
+    #picker { gap:6px; }
+    .pickArrow { width:38px; border-width:2px; border-radius:12px; font-size:16px; }
+    #pickCard { padding:4px 8px; }
+    #pickName { display:inline-block; margin:0 8px 2px 0; font-size:15px; }
+    .pickStats { display:inline-flex; gap:2px 8px; margin:0; font-size:8px; }
+    .pickStats b { font-size:11px; }
+    .pickLine { font-size:11px; line-height:1.2; margin:2px 0 0; }
+    .pickLine i { width:15px; height:15px; font-size:9px; }
+    .startRow { flex-direction:column; flex-wrap:nowrap; margin:0; gap:6px; }
+    #startbtn { min-height:38px; padding:4px 14px; font-size:13px; }
+    #startcard #lightingToggle { width:auto; min-height:30px; padding:4px 10px; font-size:9px; }
+  }
+  /* Portrait phones: keep the card short so the vehicle shows above it. */
+  @media (max-width:520px) and (min-height:521px) {
+    #startcard { padding:10px 10px 8px; }
+    #startcard h1 { font-size:20px; }
+    #startcard .startblurb, #startcard .small { display:none; }
+    #pickName { font-size:17px; }
+    .pickLine { font-size:12px; }
+    .startRow { margin-top:8px; gap:8px; }
+    #startbtn { flex:1; min-height:44px; padding:6px 12px; font-size:14px; }
+    #startcard #lightingToggle { width:auto; flex:1; min-height:44px; padding:4px 8px; font-size:10px; }
+  }
   @media (pointer:coarse), (max-width:760px) {
     #touch { display:flex; }
     #help { display:none; }
@@ -139,7 +167,7 @@
   body.hud-mobile #cash { font-size:17px; }
   body.hud-mobile #profileToggle,body.hud-mobile #lightingToggle { min-height:30px; padding:5px 6px; font-size:9px; }
   body.hud-mobile #vehicleName { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  body.hud-mobile #cash { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; }
+  body.hud-mobile #cash { max-width:100%; overflow:hidden; white-space:nowrap; font-size:15px; } /* shrunk to fit by fitCashText() */
   body.hud-mobile #activity { top:calc(max(10px, env(safe-area-inset-top)) + 112px); }
   body.hud-mobile #message { top:auto; bottom:100px; font-size:12px; }
   body.hud-mobile #touchActions { display:flex; position:fixed; right:14px; bottom:max(16px,env(safe-area-inset-bottom)); flex-direction:column; gap:10px; z-index:5; pointer-events:auto; }
@@ -334,6 +362,9 @@
     body.hud-mobile #dashboard #activitySkip{min-height:19px;padding:2px 5px;font-size:7px}
     body.hud-mobile #dashboard .cash-label{font-size:7px}
     body.hud-mobile #dashboard #cash{font-size:12px;padding:1px 3px}
+    /* The cash total gets the whole width of its panel (it was squeezed beside the AUTO button and showed only dots). */
+    body.hud-mobile #dashboard .dash-right{grid-template-areas:"label profile" "cash cash"}
+    body.hud-mobile #dashboard #cash{justify-self:stretch;text-align:left}
     body.hud-mobile #dashboard #profileToggle{min-height:21px;padding:3px 5px;font-size:8px}
     body.hud-mobile #message{top:auto;bottom:100px}
   }

@@ -104,7 +104,13 @@ function showroomCamera(dt) {
   camera.x = lerp(camera.x, desired[0], smooth);
   camera.y = lerp(camera.y, desired[1], smooth);
   camera.z = lerp(camera.z, desired[2], smooth);
-  target[1] -= big ? 5.5 : 1.8; // pushes the vehicle up the screen
+  // Frame the vehicle in the middle of the space left above the card (owner playtest: on an
+  // iPhone the card covered it). freeTop is the share of the screen above the card.
+  const card = $("startcard");
+  const freeTop = card && window.innerHeight ? clamp(card.getBoundingClientRect().top / window.innerHeight, 0.25, 1) : 0.6;
+  const dist = Math.hypot(camera.x - target[0], camera.y - target[1], camera.z - target[2]);
+  const up = (0.5 - freeTop / 2) * 2 * dist * Math.tan((58 * Math.PI) / 360);
+  target[1] -= up; // looking lower moves the vehicle up the screen
   return { target, desired };
 }
 

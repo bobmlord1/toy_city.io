@@ -1,4 +1,4 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.28.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.28.1
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -169,3 +169,9 @@ Version 0.27.0:
 
 Version 0.28.0:
 - Clearer rewards. Crash, smash and air time cash pop up in a yellow chip under the cash counter, adding up when they come quickly (COMBO), and the counter rolls up with a little bounce. Big moments (activity done, event won, upgrades) stay on screen and are no longer covered by small notes. Messages now show the money you really got, including the bonus from upgrades.
+
+Version 0.28.1 (playtest fixes):
+- Phones: the start screen card is a slim strip in landscape and shorter in portrait, and the chosen vehicle is framed above it.
+- Phones: the cash total is no longer cut off with dots; it shrinks to fit.
+- The backyard house now stands in front of the fence, with a red front door and porch, and its windows are clear of the corners.
+- The tuning ramp moved slightly so it no longer runs into the sidewalk, and a floating green arrow above it shows it does something.

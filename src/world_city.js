@@ -91,7 +91,7 @@ worldB.useMaterial(0.22, 0.025, 0);
     [0, 1, 0],
   );
   worldB.useMaterial(0.15, 0, 0);
-  for (let z = 32.0; z < 36.8; z += 1.25) {
+  for (let z = 26.0; z < 30.8; z += 1.25) {
     const y = terrainH(r.x, z) + rampProfile(r.x, z) + upgradePad.stripeLift;
     worldB.box(r.x - 3.25, y, z - 0.1, r.x + 3.25, y + upgradePad.stripeHeight, z + 0.1, [1.0, 0.94, 0.58]);
   }

@@ -14,10 +14,12 @@ const upgradeRamp = {
   id: "upgrade",
   x: 32,
   halfWidth: 5.2,
-  startZ: 20,
-  crestZ: 26,
-  flatEndZ: 40,
-  endZ: 46,
+  // Moved 6 units toward -z in v0.28.1: its far end used to poke 3.5 units into the sidewalk
+  // of the street at z = 55. Every pad number below and in economy.js moved with it.
+  startZ: 14,
+  crestZ: 20,
+  flatEndZ: 34,
+  endZ: 40,
   rise: 1.25,
   flatY: 0,
 };
@@ -25,8 +27,8 @@ const upgradeRamp = {
 // anything drawn on the ramp (like shadows) must clear stripeLift + stripeHeight.
 const upgradePad = {
   halfWidth: 3.85,
-  z0: 31.2,
-  z1: 37.2,
+  z0: 25.2,
+  z1: 31.2,
   deckLift: 0.16,
   stripeLift: 0.19,
   stripeHeight: 0.025,

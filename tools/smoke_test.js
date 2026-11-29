@@ -698,11 +698,11 @@ const geometryProblems = get(`(() => {
   // Shadows on ramps must stay above the surface they fall on (deck, tuning pad and its stripes).
   const surface = (x, z) => {
     let y = driveSurfaceH(x, z) - 0.005;
-    if (Math.abs(x - upgradeRamp.x) <= 3.85 && z >= 31.2 && z <= 37.2)
+    if (Math.abs(x - upgradeRamp.x) <= 3.85 && z >= 25.2 && z <= 31.2)
       y = terrainH(x, z) + rampProfile(x, z) + 0.215;
     return y;
   };
-  const spots = [[upgradeRamp.x, 34.2, 0], [upgradeRamp.x, 34.2, 0.7]];
+  const spots = [[upgradeRamp.x, 28.2, 0], [upgradeRamp.x, 28.2, 0.7]];
   for (const r of allRamps)
     for (const z of [r.startZ + 1, r.crestZ, (r.crestZ + r.flatEndZ) / 2, r.flatEndZ, r.endZ - 1])
       for (const dx of [0, r.halfWidth * 0.6])
@@ -1284,9 +1284,9 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
     playerCar.topSpeedLevel = 0; playerCar.accelerationLevel = 0; playerCar.accel = playerCar.baseAccel;
     playerCar.maxSpeed = __padSaved.maxSpeed - __padSaved.top * 5 * MPH_TO_MS; upgradePanelDismissed = false;`, "pad");
   // Full speed onto the ramp, letting go of the gas late: without help the car overshoots.
-  // Measured: releasing at z 20 to 34 stops on the pad 8 of 8 times with the assist, 3 of 8 without.
-  for (const releaseAt of [28, 32]) {
-    padPlace(ux, 16, 0, 0);
+  // Measured: releasing at z 14 to 28 stops on the pad 8 of 8 times with the assist, 3 of 8 without.
+  for (const releaseAt of [22, 26]) {
+    padPlace(ux, 10, 0, 0);
     key("keydown", "w", "KeyW");
     for (let i = 0; i < 600 && get("playerCar.z") < releaseAt; i++) step(1);
     key("keyup", "w", "KeyW");
@@ -1298,32 +1298,32 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   run("playerCar.maxSpeed += 15 * MPH_TO_MS;", "pad");
   padPlace(ux, -14, 0, 0);
   key("keydown", "w", "KeyW");
-  for (let i = 0; i < 900 && get("playerCar.z") < 32; i++) step(1);
+  for (let i = 0; i < 900 && get("playerCar.z") < 26; i++) step(1);
   key("keyup", "w", "KeyW");
   step(420);
-  if (!padState().onPad || padState().speed > 1.2) failures.push("Tuning pad: a 35 mph car letting go at z 32 did not stop on the pad (" + JSON.stringify(padState()) + ")");
+  if (!padState().onPad || padState().speed > 1.2) failures.push("Tuning pad: a 35 mph car letting go at z 26 did not stop on the pad (" + JSON.stringify(padState()) + ")");
   run("playerCar.maxSpeed -= 15 * MPH_TO_MS;", "pad");
-  for (const [label, z, yaw] of [["slowly from the ramp start", 27, 0], ["slowly from the far end", 42, Math.PI]]) {
+  for (const [label, z, yaw] of [["slowly from the ramp start", 21, 0], ["slowly from the far end", 36, Math.PI]]) {
     padPlace(ux, z, yaw, 2);
     step(360);
     const ps = padState();
     if (!ps.onPad || ps.speed > 1.2) failures.push("Tuning pad: coasting in " + label + " did not settle on the pad (" + JSON.stringify(ps) + ")");
   }
   // Driving off from a standstill on the pad is not held back at all.
-  const acrossRun = (assist) => { padPlace(ux, 33, 0, 0); if (!assist) run("window.__padAssist = upgradePadAssist; upgradePadAssist = () => {};", "pad");
+  const acrossRun = (assist) => { padPlace(ux, 27, 0, 0); if (!assist) run("window.__padAssist = upgradePadAssist; upgradePadAssist = () => {};", "pad");
     key("keydown", "w", "KeyW"); step(150); key("keyup", "w", "KeyW"); const ps = padState(); if (!assist) run("upgradePadAssist = window.__padAssist;", "pad"); return ps; };
   const withAssist = acrossRun(true), withoutAssist = acrossRun(false);
   if (Math.abs(withAssist.z - withoutAssist.z) > 0.01 || Math.abs(withAssist.speed - withoutAssist.speed) > 0.01)
     failures.push("Tuning pad: the assist held back a car driving off with the gas");
   // Settled on the pad, gas or reverse drives away.
   for (const k of ["w", "s"]) {
-    padPlace(ux, 30, 0, 3); step(240);
+    padPlace(ux, 24, 0, 3); step(240);
     key("keydown", k, "Key" + k.toUpperCase()); step(150); key("keyup", k, "Key" + k.toUpperCase());
     if (get("nearUpgradePad(playerCar)")) failures.push("Tuning pad: holding " + k.toUpperCase() + " did not leave the pad area");
   }
   // The close button hides the panel and lets the car roll; Escape works too; leaving resets it.
   run("upgradePanelDismissed = false;", "pad");
-  padPlace(ux, 30, 0, 3); step(240);
+  padPlace(ux, 24, 0, 3); step(240);
   if (!padState().panel) failures.push("Tuning pad: the panel did not show on the pad");
   w.document.getElementById("upgradeClose").dispatchEvent(new w.Event("click", { bubbles: true }));
   step(2);
@@ -1332,7 +1332,7 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (closed || padState().panel) failures.push("Tuning pad: the close button did not hide the panel");
   if (padState().speed < 1.5) failures.push("Tuning pad: the assist kept pulling after the panel was closed");
   run(`playerCar.x = ${ux}; playerCar.z = 70; playerCar.vx = playerCar.vz = 0;`, "pad"); step(3);
-  padPlace(ux, 30, 0, 3); step(240);
+  padPlace(ux, 24, 0, 3); step(240);
   if (!padState().panel) failures.push("Tuning pad: the panel did not come back after leaving and returning");
   w.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
   step(2);
@@ -1688,6 +1688,30 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   step(60);
   if (get("document.getElementById('cash').textContent") !== "$" + Math.floor(get("cash")).toLocaleString("en-US")) failures.push("Feedback: the cash counter did not settle on the real total");
   run("cash -= 123; updateCashUI();", "q");
+}
+
+// ---- Owner playtest fixes 2026-11-28 (T-053) ----
+{
+  // Ramps (the tuning ramp clipped a sidewalk) stay clear of every street and sidewalk.
+  const clash = get(`allRamps.filter(r => streetLines.some(L =>
+      (r.endZ > L - SIDEWALK_OUTER && r.startZ < L + SIDEWALK_OUTER) || (r.x + r.halfWidth > L - SIDEWALK_OUTER && r.x - r.halfWidth < L + SIDEWALK_OUTER))).map(r => r.id)`);
+  if (clash.length) failures.push("Ramps overlap a street or sidewalk: " + clash.join(", "));
+  // The floating arrow marks the tuning pad, and steps aside while you are parked on the pad.
+  const arrow = get(`(() => { const calls = []; const real = draw; draw = (m) => { if (m === upgradeArrowMesh) calls.push(1); };
+    const saved = { x: controlled.x, z: controlled.z, vx: controlled.vx, vz: controlled.vz };
+    controlled.x = 300; controlled.z = 300; drawUpgradeArrow(null); const away = calls.length;
+    controlled.x = padCenter.x; controlled.z = padCenter.z; controlled.vx = controlled.vz = 0; drawUpgradeArrow(null); const parked = calls.length - away;
+    Object.assign(controlled, saved); draw = real; return { away, parked }; })()`);
+  if (arrow.away !== 1 || arrow.parked !== 0) failures.push("Tuning pad arrow: should show away from the pad and hide while parked on it " + JSON.stringify(arrow));
+  if (!/drawUpgradeArrow\(vp\)/.test(read("src/camera_render.js"))) failures.push("Tuning pad arrow: not drawn each frame");
+  // The backyard house stands in front of the far fence, and the cash total is never cut to dots.
+  const house = get("({ h: BACKYARD_HOUSE, fence: BACKYARD_FENCE })");
+  if (!(house.h.z + house.h.depth < house.fence.zFar)) failures.push("Backyard: the house should stand in front of the far fence");
+  if (!/win\(H\.x \+ off/.test(read("src/backyard.js")) || !/\[-530, -330, 220, 420\]/.test(read("src/backyard.js")) || house.h.halfWidth - 530 < 90 || house.h.halfWidth - (420 + 110) < 90)
+    failures.push("Backyard: house windows need at least 90 units from the corners");
+  if (/#cash[^{]*\{[^}]*ellipsis/.test(read("index.html"))) failures.push("HUD: the cash total must not be cut off with dots");
+  if (!/fitCashText\(\)/.test(read("src/feedback.js"))) failures.push("HUD: the cash total should shrink to fit");
+  if (!/getBoundingClientRect\(\)\.top \/ window\.innerHeight/.test(read("src/start_screen.js"))) failures.push("Start screen: the showroom should frame the vehicle above the card");
 }
 
 if (failures.length) {
