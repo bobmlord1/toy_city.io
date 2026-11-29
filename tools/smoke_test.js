@@ -1652,6 +1652,44 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (!/applyStartVehicle\(\)/.test(read("src/core.js"))) failures.push("Start screen: START must apply the chosen vehicle");
 }
 
+// ---- T-027: reward feedback ----
+{
+  const fb = get(`(() => {
+    const saved = { cash, ups: paidUpgradeCount, prev: previousCrashContacts, cur: currentCrashContacts, clock: eventClock };
+    const msg = () => document.getElementById("message").textContent;
+    const pop = () => document.getElementById("cashPop").textContent;
+    const r = {};
+    bigMessageUntil = 0; cashPop.until = 0; showMessage("", 1);
+    // Small rewards go to the cash chip, not the message line, and add up when close together.
+    eventClock = 90000; previousCrashContacts = new Set(); currentCrashContacts = new Set();
+    registerCrashReward("building:x:fbWall", 8);
+    r.crashMsg = msg(); r.crashPop = pop();
+    rewardPop(18, "SMASH");
+    r.comboPop = pop();
+    // Big moments show what was really paid (after upgrades) and cannot be covered by small notes.
+    paidUpgradeCount = 12;
+    const paid = awardCash(100, "DELIVERY");
+    sayBig("DELIVERED!  +$" + paid, 2600);
+    say("SMASH!", 600);
+    r.paid = paid; r.bigMsg = msg();
+    showMessage("Not enough cash yet.", 1000); // a reply to a button press always shows
+    r.tapMsg = msg();
+    bigMessageUntil = 0; cashPop.until = 0;
+    cash = saved.cash; paidUpgradeCount = saved.ups; previousCrashContacts = saved.prev; currentCrashContacts = saved.cur; eventClock = saved.clock;
+    return r; })()`);
+  if (fb.crashMsg !== "" || !/\+\$45 CRASH/.test(fb.crashPop)) failures.push("Feedback: crash bonus should pop on the cash chip, not the message line " + JSON.stringify(fb));
+  if (!/\+\$63 COMBO/.test(fb.comboPop)) failures.push("Feedback: rewards close together should add up in one chip (" + fb.comboPop + ")");
+  if (fb.paid !== 250 || fb.bigMsg !== "DELIVERED!  +$250") failures.push("Feedback: big message should show the scaled payout and stay up (" + fb.paid + ", " + fb.bigMsg + ")");
+  if (fb.tapMsg !== "Not enough cash yet.") failures.push("Feedback: replies to button presses must always show");
+  for (const f of ["src/activities.js", "src/events.js"])
+    if (/say(Big)?\([^)]*\+\$" \+ (act\.def\.payout|ev\.tier\.payout|TREASURE_PAYOUT|RIVAL_PAYOUT)/.test(read(f))) failures.push("Feedback: " + f + " shows the base payout instead of what was paid");
+  // The counter rolls up to the real total within a moment.
+  run("cash += 123; updateCashUI(); cashBump();", "q");
+  step(60);
+  if (get("document.getElementById('cash').textContent") !== "$" + Math.floor(get("cash")).toLocaleString("en-US")) failures.push("Feedback: the cash counter did not settle on the real total");
+  run("cash -= 123; updateCashUI();", "q");
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

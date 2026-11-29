@@ -1,4 +1,4 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.27.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.28.0
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -166,3 +166,6 @@ Version 0.26.0:
 
 Version 0.27.0:
 - New start screen in the game's toy style, called Toy City. Choose your starting ride (compact, pickup or semi) with the arrows, the arrow keys or a swipe; each shows Speed, Turning and Strength stars and what it is good at and tricky at. The chosen vehicle is on display behind the card. Your choice is remembered.
+
+Version 0.28.0:
+- Clearer rewards. Crash, smash and air time cash pop up in a yellow chip under the cash counter, adding up when they come quickly (COMBO), and the counter rolls up with a little bounce. Big moments (activity done, event won, upgrades) stay on screen and are no longer covered by small notes. Messages now show the money you really got, including the bonus from upgrades.

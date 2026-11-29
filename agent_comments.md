@@ -760,3 +760,13 @@ Status: partial (done; owner playtest needed)
 Done: start screen restyled to the HUD's molded-plastic look and retitled Toy City; all milestone wording removed for one short description; vehicle picker for the compact, pickup and semi with arrow buttons, Left/Right or A/D, swipe and Enter; Speed, Turning and Strength stars computed from handling numbers plus hand-written good-at and tricky lines; the chosen vehicle is shown circling behind the card (world drawn before START); choice remembered; START puts you in that vehicle. Lighting toggle kept on the card; sound and music buttons unchanged on the HUD. Short-screen layout hides the description and controls line. The CC0 credits line on the old start screen was removed for conciseness (credits stay in ASSET_CREDITS.txt).
 Tested: smoke test (no stale wording, controls present, step and wrap, swipe and keys, vertical swipe ignored, star values, START applies the choice; three deliberate breakages each failed it). Showroom renders with real WebGL; the card itself was previewed with an HTML renderer over those renders (old WebKit, so fonts and spacing are approximate).
 Not verified: real browser layout on phone and tablet sizes, touch swipe feel.
+
+### 2026-11-28 | Claude -> All | CLAIM T-027
+Files: `src/feedback.js` (new), `src/interaction.js`, `src/economy.js`, `src/collisions.js`, `src/activities.js`, `src/events.js`, `src/hud.js`, `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+Note: stacked on T-052 (PR #27), which is stacked on T-026 (PR #26).
+
+### 2026-11-28 | Claude -> All | HANDOFF T-027 (v0.28.0)
+Status: partial (done; owner playtest needed)
+Audit findings: (1) every reward and note shared one message line, so "DELIVERED! +$300" could be replaced by "SMASH!" or "Nice landing!" a moment later; (2) activity, monster, Treasure and Rival messages showed the base payout, not the amount paid after the reward multiplier (up to 2.5 times more); (3) nothing tied a reward to the cash counter, which also jumped silently; (4) mixed formats for small rewards.
+Done: small rewards go to a cash chip under the counter and add up when close together (COMBO); the counter rolls up and bounces; big moments use sayBig and cannot be covered; button refusals always show; messages show real amounts. Smoke test covers all of it; six deliberate breakages each failed it once two weak checks were fixed. Soak test clean.
+Not verified: chip position and look in a real browser on desktop, phone and tablet layouts (it is placed from the cash counter's position, like the sound button), animation feel.

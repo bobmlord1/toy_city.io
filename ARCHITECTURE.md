@@ -40,6 +40,7 @@ The files in `src/` are **plain scripts that share one global scope**, not ES mo
 | `renderer.js` | `MeshBuilder`, shaders (toy plastic look, T-029), `TOY_LIGHT`, lighting modes, matrices, `draw()`. |
 | `world_config.js` | World size, street dimensions, ramp definitions, ground height (`driveSurfaceH`). |
 | `world_streets.js` | Data-driven street kit and its colliders. |
+| `feedback.js` | Reward feedback: cash chip (`rewardPop`), counter roll and bounce (`updateFeedback`, `cashBump`), protected big messages (`sayBig`) (T-027). |
 | `start_screen.js` | Start screen vehicle picker (arrows, keys, swipe), star ratings from handling numbers, showroom camera, `applyStartVehicle()` (T-052). |
 | `backyard.js` | Backyard scenery around the play mat: real lawn, grass tufts, flowers, fence, house, trees, shrubs, sandbox (T-026). One mesh, drawn first with its own far plane, no colliders. |
 | `world_city.js` | Yard, ramp meshes, buildings, trees, lamps. Ends by building `worldMesh`. |
@@ -152,6 +153,13 @@ When a car is being held below its top speed by a slower car ahead, `trafficFoll
 - **Level.** Three levels (on 0.55, quiet 0.2, off) on the master gain, cycled by `#soundToggle` or M and kept in localStorage. The button sits just under the dashboard; `placeSoundButton()` re-measures every 0.5 s because the dashboard height changes with the HUD layout. The context is suspended while the tab is hidden.
 - **Hooks.** Crash (every new hit, even when the cooldown blocks the cash), coins for cash, prop smash, creature hit and smash, landing thump, boost, car door, upgrade purchase, activity start, pickup and finish, skip click, event klaxon, comms, ray zap, Turbo, Super Springs hop, Boing bounce, Reward Ring and event wins.
 - **Assets.** MP3 (mono, 56 kbps) for one-shots because every browser decodes it; the two loops are short WAVs so they loop without the MP3 gap. About 290 KB in all. `tools/make_sounds.js` rebuilds the klaxon, boing and both loops; sources are in `ASSET_CREDITS.txt`.
+
+## Reward feedback (T-027)
+
+- **Message line.** `say(text, ms)` (interaction.js) is for ordinary notes. `sayBig(text, ms)` (feedback.js) is for big moments: activity finished, event won, Reward Ring, Tuning Ray effect, upgrade bought. While one shows, `say()` drops ordinary notes so they cannot cover it. `showMessage()` always shows; it is used for replies to a button press (tuning pad refusals).
+- **Cash chip.** Small rewards (crash bonus, smashed prop, air time) no longer use the message line: `rewardPop(amount, label)` pops `#cashPop` under the cash counter ("+$24 CRASH"). Rewards within `CASH_POP_MERGE` (1.1 s) add up in one chip, labelled COMBO when the sources differ. `awardCash(amount, label)` pops the chip too and returns what was really paid.
+- **Counter.** `updateFeedback()` (called from `updateUI()`) owns the `#cash` text: income rolls up (a share of the gap per frame), spending shows at once, and `cashBump()` bounces the counter. hud.js no longer writes it.
+- **Real amounts.** Activity and event messages show the amount actually paid, which grows with the reward multiplier after upgrades (they used to show the base payout).
 
 ## Start screen (T-052)
 

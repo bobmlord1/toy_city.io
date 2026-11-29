@@ -336,7 +336,7 @@ function applyRayEffect(v, id) {
     sfx("zap");
     if (id === "turboOverload") sfx("turbo");
   }
-  say(fx.name, 2400);
+  sayBig(fx.name, 2400); // the Tuning Ray effect name is the big news
 }
 // Boing Bumpers: called by the wall and vehicle collisions in collisions.js with the
 // direction pointing away from what was hit. Bounces the car off hard and adds a small hop.
@@ -512,11 +512,11 @@ const eventUpdaters = {
       ev.z = ev.monster.z;
       return null;
     }
-    awardCash(ev.tier.payout);
+    const paid = awardCash(ev.tier.payout, "MONSTER");
     sfx("monster_smash");
     sfx("event_win");
     spawnConfetti(ev.monster.x, ev.monster.z, 60);
-    say("MONSTER SMASHED!  +$" + ev.tier.payout, 2800);
+    sayBig("MONSTER SMASHED!  +$" + paid.toLocaleString("en-US"), 2800);
     return "done";
   },
   treasure(ev) {
@@ -525,20 +525,20 @@ const eventUpdaters = {
       ev.z = ev.chest.z;
       return null;
     }
-    awardCash(TREASURE_PAYOUT);
+    const paid = awardCash(TREASURE_PAYOUT, "TREASURE");
     sfx("event_win");
     spawnConfetti(ev.chest.x, ev.chest.z, 90);
-    say("TREASURE!  +$" + TREASURE_PAYOUT, 3200);
+    sayBig("TREASURE!  +$" + paid.toLocaleString("en-US"), 3200);
     return "done";
   },
   rival(ev) {
     ev.x = ev.rival.x;
     ev.z = ev.rival.z;
     if (ev.hits < RIVAL_HITS) return null;
-    awardCash(RIVAL_PAYOUT);
+    const paid = awardCash(RIVAL_PAYOUT, "RIVAL");
     sfx("event_win");
     spawnConfetti(ev.rival.x, ev.rival.z, 60);
-    say("RIVAL WRECKED!  +$" + RIVAL_PAYOUT, 2800);
+    sayBig("RIVAL WRECKED!  +$" + paid.toLocaleString("en-US"), 2800);
     return "done";
   },
   tuningRay(ev) {
@@ -563,7 +563,7 @@ const eventUpdaters = {
     spawnConfetti(controlled.x, controlled.z, 50);
     sfx("ring");
     sfx("event_win");
-    say("REWARD RING!  " + text, 2800);
+    sayBig("REWARD RING!  " + text, 2800);
     ev.reward = tier;
     return "done";
   },

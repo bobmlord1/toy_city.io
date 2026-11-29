@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#152a34">
-<title>Toy City · v0.27.0</title>
+<title>Toy City · v0.28.0</title>
 <style>
   :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
   * { box-sizing: border-box; }
@@ -360,6 +360,14 @@ body.hud-mobile #commsLine{font-size:11px}
 body.event-alert #eventTint{opacity:1;animation:eventAlertFlash 1.7s ease-in-out 1}
 @keyframes eventAlertFlash{0%,100%{filter:none}20%,60%{filter:brightness(1.9) saturate(1.4)}40%,80%{filter:brightness(1)}}
 @media (prefers-reduced-motion: reduce){body.event-alert #eventTint{animation:none}}
+/* T-027: cash chip under the counter, and the counter's bounce when money arrives. */
+#cashPop{position:fixed;left:-999px;top:0;z-index:4;transform:translate(-50%,0) scale(.6);opacity:0;pointer-events:none;padding:4px 10px;border-radius:12px;background:#F4CF59;color:#152A34;border:2px solid #F4F1E8;box-shadow:0 3px 0 #0006;font:900 12px system-ui;letter-spacing:.06em;white-space:nowrap;transition:opacity .25s,transform .25s}
+#cashPop b{font-size:15px;letter-spacing:.02em}
+#cashPop.show{opacity:1;transform:translate(-50%,0) scale(1);animation:cashPopIn .35s ease-out}
+@keyframes cashPopIn{0%{transform:translate(-50%,-8px) scale(.6)}60%{transform:translate(-50%,2px) scale(1.12)}100%{transform:translate(-50%,0) scale(1)}}
+#cash.bump{animation:cashBump .4s ease-out}
+@keyframes cashBump{0%{transform:scale(1)}35%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){#cashPop.show,#cash.bump{animation:none}}
 /* T-034: sound level button, just under the dashboard on the right (top set by src/audio.js). */
 #soundToggle,#musicToggle{position:fixed;right:14px;top:132px;z-index:4;width:40px;height:40px;margin:0;padding:0;border-radius:50%;border:2px solid #F4F1E8;background:#152A34E6;color:#F4F1E8;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;pointer-events:auto}
 #musicToggle{top:180px}
@@ -398,6 +406,7 @@ body.hud-mobile #upgradeClose{width:44px;height:44px;top:4px;right:4px}
 <button id="soundToggle" type="button" aria-label="Sound on. Change sound level">&#x1F50A;</button>
 <button id="musicToggle" type="button" aria-label="Music on. Turn music off">&#x1F3B5;</button>
 <div id="message"></div>
+<div id="cashPop" aria-live="polite"></div>
 <div id="hint" class="panel">Explore a 4×4 toy city with 24 roaming cars and pickups, connected streets, ramps and upgrades.</div>
 <div id="help" class="panel"><b>DRIVE</b> W/S accelerate &nbsp; A left / D right &nbsp; <b>BOOST</b> Shift<br><b>EXIT / ENTER</b> E &nbsp; <b>HANDBRAKE</b> Space &nbsp; <b>CAMERA</b> C &nbsp; <b>SOUND</b> M &nbsp; <b>MUSIC</b> N<br>Crashes and airtime earn cash. Use the blue tuning ramp for top-speed, acceleration and impact upgrades; Shift gives a brief turbo boost, and smashed props pay extra cash.</div>
 <div id="touchActions" aria-label="Driving actions">
@@ -458,7 +467,7 @@ body.hud-mobile #upgradeClose{width:44px;height:44px;top:4px;right:4px}
   window.FREE_ROAM_VEHICLE_ASSETS={meta,buffer};
   // Game code is split into plain scripts that share one global scope, so ORDER MATTERS.
   // To add a file: create it in src/ and add it to this list (see ARCHITECTURE.md).
-  const SCRIPTS=["core", "audio", "music", "renderer", "world_config", "world_streets", "world_city", "backyard", "shadows", "vehicles", "props", "state", "economy", "activities", "events", "interaction", "start_screen", "input", "collisions", "vehicle_update", "physics", "camera_render", "hud", "main"];
+  const SCRIPTS=["core", "audio", "music", "renderer", "world_config", "world_streets", "world_city", "backyard", "shadows", "vehicles", "props", "state", "economy", "activities", "events", "interaction", "feedback", "start_screen", "input", "collisions", "vehicle_update", "physics", "camera_render", "hud", "main"];
   for(const name of SCRIPTS){
    await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="src/"+name+".js?v=0.22.1";s.onload=resolve;s.onerror=()=>reject(new Error("Could not load src/"+name+".js. Check that the src folder is next to index.html."));document.body.appendChild(s);});
    if(window.TOY_CITY_FATAL)return;

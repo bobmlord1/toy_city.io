@@ -31,6 +31,7 @@ function setBoostHud(value, color) {
 }
 
 function updateUI() {
+  updateFeedback(); // T-027 cash chip and counter roll
   let name, speedValue;
   if (onFoot) {
     setBoostHud("ON FOOT", "#AFC2C8");
@@ -59,8 +60,7 @@ function updateUI() {
   const speedRatio = Math.max(0, Math.min(1, speedValue / maxSpeed));
   updateSpeedGauge(speedGaugeEl, speedRatio);
 
-  const cashText = "$" + Math.floor(cash).toLocaleString("en-US");
-  if (cashEl.textContent !== cashText) cashEl.textContent = cashText;
+  // The cash counter text is rolled up by updateFeedback() (feedback.js, T-027).
 
   const nearby = onFoot
     ? nearestVehicle(player.x, player.z)
