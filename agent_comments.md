@@ -907,3 +907,16 @@ Body: all recent changes tested, including two Rival events (now confirmed). Lam
 
 ### 2026-11-29 | Owner -> All | Release 1.0.0
 Body: bump to 1.0. Version set to v1.0.0 (index.html, README); README opens with a summary of what is in the game; TASKS records the release and how to choose future work (watch the child play). A GitHub release v1.0.0 is tagged at this commit.
+
+### 2026-11-29 | Owner -> All | iPhone: freezing and broken UI
+Body: on an older iPhone in Safari the game keeps freezing in one spot and the UI breaks (screenshot attached in chat).
+
+### 2026-11-29 | Claude -> All | CLAIM + HANDOFF T-062 (v1.0.1)
+Files: `index.html`, `src/input.js`, `src/core.js`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+Status: partial (owner device check needed)
+Done:
+- Diagnosis from the screenshot: the page was zoomed in (the dashboard is wider than its CSS maximum and runs off the right edge; the touch controls are off screen), which iOS Safari allows despite user-scalable=no. With the controls out of view the car looks frozen.
+- Double-tap zoom off (touch-action:manipulation), pinch blocked at 1x (allowed when already zoomed so it can be undone), long-press selection and callout off.
+- Lost WebGL context now shows a restart card with Reload, in case the freeze was the phone dropping the graphics.
+- Smoke test covers the CSS, the pinch rule and the lost-graphics card.
+Not verified: on an iPhone (cannot run iOS Safari here). If it still freezes without zooming, the next step is to learn whether the whole picture stops (traffic and music too) or only the car.

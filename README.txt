@@ -1,4 +1,4 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 1.0.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 1.0.1
 
 A toy-city driving game for the browser: drive toy cars, pickups and a semi around a play-mat city, jump ramps, smash crates, run activities and spend your cash on upgrades at the gold tuning pads.
 
@@ -238,3 +238,7 @@ Version 0.33.0:
 
 Version 1.0.0:
 - First complete release. No gameplay changes from 0.33.0; the owner judged the game complete and satisfying after playtesting everything.
+
+Version 1.0.1:
+- iPhone fix: tapping twice quickly or pinching with two fingers could zoom the whole page in Safari, pushing the controls off the screen so the car seemed frozen. Page zoom and the long-press text menu are now turned off.
+- If an older phone drops the 3D graphics to save memory, the game now says so and offers a Reload button instead of freezing.
