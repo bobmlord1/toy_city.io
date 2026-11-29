@@ -332,6 +332,13 @@ Why: the old lamps lined a crossroad at x = 6 that no longer exists, so they sto
 Done when: every lamp stands on a sidewalk beside a road with its arm and light reaching over the road, none at junctions, in buildings or ramps.
 Status: implemented in v0.30.1; awaiting owner playtest.
 
+### T-057 Pillow hills and per-pixel haze
+Assigned to: Claude. Owner asked 2026-11-28 after seeing a local mockup ("go ahead and do that with the haze fix and keep the hills data driven").
+Files: `src/world_config.js`, `src/world_streets.js`, `src/camera_render.js`, `src/renderer.js`, `index.html`, `tools/smoke_test.js`, docs.
+Why: first step toward verticality (raised decks, rooftops or a bridge may follow after playtest).
+Done when: hills are one-line data entries; cars, props, trees and shadows follow them; the camera never sinks into one; the lawn and hills shade the same with no seam.
+Status: implemented in v0.31.0; awaiting owner playtest.
+
 ## Unnumbered backlog
 
 - Discussion, not a task (owner note 2026-11-28): how quickly upgrades max out has the owner thinking about some kind of run-based gameplay. Talk it through before any design or code.

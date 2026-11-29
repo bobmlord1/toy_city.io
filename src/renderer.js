@@ -234,7 +234,7 @@ vec3 toyFabric(vec3 N,float dist,inout vec3 base,out float occl,out float sheen)
 const fs = `
 precision mediump float;
 uniform vec3 uFogColor; uniform vec3 uSunDirection; uniform vec3 uSunColor;
-uniform vec3 uSkyAmbient; uniform vec3 uGroundAmbient; uniform mediump vec3 uCamera;
+uniform vec3 uSkyAmbient; uniform vec3 uGroundAmbient; uniform mediump vec3 uCamera; uniform vec2 uFogRange;
 varying vec3 vColor; varying vec3 vNormal; varying vec3 vWorld; varying vec3 vMaterial; varying float vFog;
 const float PI=3.14159265;
 ${TOY_EDGE_GLSL}
@@ -298,7 +298,7 @@ void main(){
  color+=fabricSheen*mix(base,vec3(0.9,0.95,0.85),0.2)*pow(1.0-nDotV,3.0)*(0.1+0.16*nDotL)*fabricOccl;
  color*=TOY_EXPOSURE;
  vec3 fogLinear=pow(max(uFogColor,vec3(0.0)),vec3(2.2));
- color=mix(color,fogLinear,vFog);
+ color=mix(color,fogLinear,smoothstep(uFogRange.x,uFogRange.y,distance(uCamera,vWorld)));
  // Filmic (ACES-style) curve on brightness only: keeps mid-tones punchy and a strong red red,
  // where the old per-channel curve pulled every color toward grey and pink.
  float lum=dot(color,vec3(0.2126,0.7152,0.0722));
@@ -325,7 +325,7 @@ function shader(type, src) {
 const fallbackFs = `
 precision mediump float;
 uniform vec3 uFogColor; uniform vec3 uSunDirection; uniform vec3 uSunColor;
-uniform vec3 uSkyAmbient; uniform vec3 uGroundAmbient; uniform mediump vec3 uCamera;
+uniform vec3 uSkyAmbient; uniform vec3 uGroundAmbient; uniform mediump vec3 uCamera; uniform vec2 uFogRange;
 varying vec3 vColor; varying vec3 vNormal; varying vec3 vWorld; varying vec3 vMaterial; varying float vFog;
 ${TOY_EDGE_GLSL}
 ${FABRIC_GLSL_CONSTS}
@@ -358,7 +358,7 @@ void main(){
  color+=fabricSheen*mix(base,vec3(0.9,0.95,0.85),0.2)*pow(1.0-ndv,3.0)*(0.1+0.16*ndl)*fabricOccl;
  color*=0.8;
  vec3 fogLinear=pow(max(uFogColor,vec3(0.0)),vec3(2.2));
- color=mix(color,fogLinear,vFog);
+ color=mix(color,fogLinear,smoothstep(uFogRange.x,uFogRange.y,distance(uCamera,vWorld)));
  float lum=dot(color,vec3(0.2126,0.7152,0.0722));
  color*=clamp(lum*(2.51*lum+0.03)/(lum*(2.43*lum+0.59)+0.14),0.0,1.0)/max(lum,0.0001);
  float shade=1.0-clamp(ndl*1.6,0.0,1.0);
