@@ -1,4 +1,4 @@
-FREE ROAM CAR PLAYGROUND - VERSION 0.26.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.27.0
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -163,3 +163,6 @@ Version 0.25.0:
 
 Version 0.26.0:
 - The city is a play mat in a backyard: real lawn with mowing stripes around the mat, tall grass along its edges, giant daisies and dandelions, a wooden fence, the house, trees, bushes and a sandbox. Scenery only: you cannot drive off the mat.
+
+Version 0.27.0:
+- New start screen in the game's toy style, called Toy City. Choose your starting ride (compact, pickup or semi) with the arrows, the arrow keys or a swipe; each shows Speed, Turning and Strength stars and what it is good at and tricky at. The chosen vehicle is on display behind the card. Your choice is remembered.

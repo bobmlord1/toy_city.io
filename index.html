@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#152a34">
-<title>Free Roam Car Playground · v0.26.0</title>
+<title>Toy City · v0.27.0</title>
 <style>
   :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
   * { box-sizing: border-box; }
@@ -53,13 +53,32 @@
   .touchbtn.wide { width:72px; height:66px; font-size:12px; letter-spacing:.02em; }
   .touchbtn.active { background:rgba(52,135,166,.88); transform:scale(.97); }
   #interact { position:fixed; right:18px; bottom:158px; display:none; pointer-events:auto; width:72px; height:54px; border-radius:16px; border:1px solid rgba(255,255,255,.3); color:white; background:rgba(11,29,38,.82); font-weight:800; }
-  #startcover { position:fixed; inset:0; display:flex; justify-content:center; align-items:center; padding:22px; background:rgba(11,26,34,.4); backdrop-filter:blur(3px); z-index:5; }
-  #startcard { width:min(520px,94vw); padding:22px 24px; text-align:center; color:white; background:rgba(13,29,38,.94); border:1px solid rgba(255,255,255,.22); border-radius:20px; box-shadow:0 15px 55px rgba(0,0,0,.3); }
-  #startcard h1 { margin:0 0 6px; font-size:25px; }
-  #startcard p { margin:8px 0; color:#d4e4eb; font-size:14px; line-height:1.5; }
-  #startcard .small { font-size:12px; opacity:.78; }
-  #startbtn { margin-top:12px; border:0; border-radius:12px; padding:12px 24px; color:#09202b; background:#8de1ef; font-size:15px; font-weight:850; cursor:pointer; }
-  #startbtn:active { transform:scale(.98); }
+  /* T-052 start screen: molded-plastic card at the bottom, the chosen vehicle on display above. */
+  #startcover { position:fixed; inset:0; display:flex; justify-content:center; align-items:flex-end; padding:14px 14px max(14px,env(safe-area-inset-bottom)); background:linear-gradient(to top,rgba(11,26,34,.55),rgba(11,26,34,0) 55%); z-index:5; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+  #startcard { width:min(560px,96vw); padding:14px 16px 10px; text-align:center; color:#F4F1E8; background:linear-gradient(160deg,#294D58,#152A34); border:3px solid #F4CF59; border-radius:22px; box-shadow:0 7px 0 #091A21C0,0 10px 26px #0006; font-family:system-ui,sans-serif; }
+  #startcard h1 { margin:0; font:950 30px/1 system-ui,sans-serif; letter-spacing:.12em; color:#F4CF59; text-shadow:0 3px 0 #0007; }
+  #startcard .startblurb { margin:6px auto 10px; max-width:460px; color:#DDEBEF; font-size:13.5px; line-height:1.4; }
+  #startcard .small { margin:8px 0 0; font-size:11px; line-height:1.35; color:#B9CED5; }
+  #picker { display:flex; align-items:stretch; gap:8px; }
+  .pickArrow { flex:none; width:48px; border:3px solid #F4F1E8; border-radius:16px; background:#72D2DC; color:#152A34; font-size:20px; cursor:pointer; box-shadow:0 4px 0 #0006; }
+  .pickArrow:active { transform:translateY(2px); box-shadow:0 2px 0 #0006; }
+  #pickCard { flex:1; min-width:0; padding:8px 10px 6px; border-radius:16px; background:#152A34; border:2px solid #72D2DC80; text-align:left; }
+  .pickEyebrow { font:900 10px system-ui; letter-spacing:.16em; color:#72D2DC; text-align:center; }
+  #pickName { margin:2px 0 4px; font:950 20px/1.1 system-ui; text-align:center; color:#F4F1E8; }
+  .pickStats { display:flex; justify-content:center; flex-wrap:wrap; gap:4px 12px; font:900 10px system-ui; letter-spacing:.08em; color:#B9CED5; margin-bottom:5px; }
+  .pickStats b { color:#F4CF59; font-size:14px; letter-spacing:.05em; margin-left:3px; }
+  .pickStats b .off { color:#F4F1E8; opacity:.25; }
+  .pickLine { display:flex; gap:7px; align-items:flex-start; font-size:13px; line-height:1.3; margin:3px 0; color:#F4F1E8; }
+  .pickLine i { flex:none; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; font:900 11px system-ui; font-style:normal; color:#152A34; margin-top:-1px; }
+  .pickLine.good i { background:#8BC99B; } .pickLine.tricky i { background:#F28F73; }
+  #pickDots { display:flex; justify-content:center; gap:6px; margin-top:6px; }
+  #pickDots span { width:8px; height:8px; border-radius:50%; background:#F4F1E840; }
+  #pickDots span.on { background:#F4CF59; }
+  .startRow { display:flex; gap:10px; justify-content:center; align-items:stretch; margin-top:10px; flex-wrap:wrap; }
+  #startbtn { min-height:48px; border:3px solid #F4F1E8; border-radius:14px; padding:10px 26px; color:#152A34; background:#F4CF59; font:950 16px system-ui; letter-spacing:.08em; cursor:pointer; box-shadow:0 5px 0 #0006; }
+  #startbtn:active { transform:translateY(2px); box-shadow:0 3px 0 #0006; }
+  #startbtn:disabled { opacity:.7; cursor:default; }
+  @media (max-height:520px) { #startcard { padding:8px 12px 6px; } #startcard h1 { font-size:22px; } #startcard .startblurb { display:none; } #startcard .small { display:none; } #pickName { font-size:17px; } .pickLine { font-size:12px; } .startRow { margin-top:6px; } #startbtn { min-height:40px; padding:6px 20px; } }
   @media (pointer:coarse), (max-width:760px) {
     #touch { display:flex; }
     #help { display:none; }
@@ -157,7 +176,7 @@
 #upgradePanel{background:linear-gradient(160deg,#294D58,#152A34);border:2px solid #F4CF59;box-shadow:0 6px 0 #091A21A0,0 8px 20px #0004}
 #upgradePanel .eyebrow{color:#F4CF59}
 #upgradeButton,#accelerationButton,#impactButton{border:2px solid #152A3461;border-radius:12px}
-#startcard #lightingToggle{display:block;width:min(250px,100%);min-height:42px;margin:10px auto 4px;padding:9px 14px;border:2px solid #F4CF59;border-radius:12px;background:#203D48;color:#F4F1E8;font:950 12px system-ui;letter-spacing:.04em;white-space:normal;max-width:none;align-self:center;box-shadow:0 3px 0 #0006;cursor:pointer}
+#startcard #lightingToggle{display:block;width:min(230px,100%);min-height:48px;margin:0;padding:9px 14px;border:2px solid #F4CF59;border-radius:12px;background:#203D48;color:#F4F1E8;font:950 12px system-ui;letter-spacing:.04em;white-space:normal;max-width:none;align-self:center;box-shadow:0 3px 0 #0006;cursor:pointer}
 #startcard #lightingToggle[data-mode="advanced"]{background:#72D2DC;color:#152A34;border-color:#F4F1E8}
 @media(max-width:760px){.dash-left,.dash-right{min-height:78px;padding:3px 2px;gap:3px;border-radius:13px}.speed-gauge{width:50px;height:50px}.speed-gauge:before{inset:4px;border-width:1.5px}#speed{font-size:19px}#speedUnit{font-size:7px;margin-top:2px}#vehicleName{font-size:8px;letter-spacing:.04em}#boostStatus{padding:2px 4px;font-size:7px;letter-spacing:0}#cash{font-size:14px;padding:2px}#profileToggle{min-height:28px;padding:4px 6px;font-size:8px}#activity{top:calc(max(10px,env(safe-area-inset-top)) + 100px)}}
 @media(max-width:420px){.speed-gauge{width:48px;height:48px}}
@@ -404,12 +423,27 @@ body.hud-mobile #upgradeClose{width:44px;height:44px;top:4px;right:4px}
 </div>
 <div id="startcover">
   <div id="startcard">
-    <h1>Free Roam Car Playground</h1>
-    <p>No races, timers, ads or real-money purchases. Explore a colorful toy city, find activities, earn cash and upgrade your vehicles.</p>
-    <p><b>Explore a city four times wider and four times longer, watch 24 cars and pickup trucks turn through the connected city grid, try the stunt ramps, and find the blue tuning ramp. Smash props and earn airtime cash.</b></p>
-    <p class="small">Vehicle models: Grab3D Cozy Vehicles collection (CC0 1.0). Desktop: WASD / arrows to drive, Shift to boost, E to enter or exit, C to change camera. Touch: swipe to steer and accelerate; use the action buttons. Crashes and airtime earn cash. Drive up the blue tuning ramp to upgrade top speed or acceleration; colored stunt ramps pay airtime bonuses.</p>
-    <button id="lightingToggle" type="button" data-mode="advanced" aria-label="Toggle advanced PBR lighting">ADVANCED LIGHTING: ON</button>
-    <button id="startbtn">START DRIVING</button>
+    <h1>TOY CITY</h1>
+    <p class="startblurb">Drive toy cars around a city on a backyard play mat. Find activities, smash things, jump ramps, earn cash and upgrade your ride.</p>
+    <div id="picker">
+      <button id="pickPrev" class="pickArrow" type="button" aria-label="Previous vehicle">&#9664;</button>
+      <div id="pickCard" role="group" aria-live="polite">
+        <div class="pickEyebrow">CHOOSE YOUR RIDE</div>
+        <div id="pickName">Mint Compact</div>
+        <div class="pickStats">
+          <span>SPEED <b id="pick-speed"></b></span><span>TURNING <b id="pick-turning"></b></span><span>STRENGTH <b id="pick-strength"></b></span>
+        </div>
+        <div class="pickLine good"><i>&#10003;</i><span id="pickGood"></span></div>
+        <div class="pickLine tricky"><i>!</i><span id="pickTricky"></span></div>
+        <div id="pickDots" aria-hidden="true"></div>
+      </div>
+      <button id="pickNext" class="pickArrow" type="button" aria-label="Next vehicle">&#9654;</button>
+    </div>
+    <div class="startRow">
+      <button id="startbtn">START DRIVING</button>
+      <button id="lightingToggle" type="button" data-mode="advanced" aria-label="Toggle advanced PBR lighting">ADVANCED LIGHTING: ON</button>
+    </div>
+    <p class="small">Keyboard: arrows or WASD to drive, Shift boost, E get in or out, C camera, M sound, N music. Touch: swipe to steer, buttons for the rest.</p>
   </div>
 </div>
 <script>
@@ -424,7 +458,7 @@ body.hud-mobile #upgradeClose{width:44px;height:44px;top:4px;right:4px}
   window.FREE_ROAM_VEHICLE_ASSETS={meta,buffer};
   // Game code is split into plain scripts that share one global scope, so ORDER MATTERS.
   // To add a file: create it in src/ and add it to this list (see ARCHITECTURE.md).
-  const SCRIPTS=["core", "audio", "music", "renderer", "world_config", "world_streets", "world_city", "backyard", "shadows", "vehicles", "props", "state", "economy", "activities", "events", "interaction", "input", "collisions", "vehicle_update", "physics", "camera_render", "hud", "main"];
+  const SCRIPTS=["core", "audio", "music", "renderer", "world_config", "world_streets", "world_city", "backyard", "shadows", "vehicles", "props", "state", "economy", "activities", "events", "interaction", "start_screen", "input", "collisions", "vehicle_update", "physics", "camera_render", "hud", "main"];
   for(const name of SCRIPTS){
    await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="src/"+name+".js?v=0.22.1";s.onload=resolve;s.onerror=()=>reject(new Error("Could not load src/"+name+".js. Check that the src folder is next to index.html."));document.body.appendChild(s);});
    if(window.TOY_CITY_FATAL)return;

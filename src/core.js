@@ -54,6 +54,7 @@ $("startbtn").addEventListener("click", () => {
     say("The 3D world is still initializing. Please wait a moment.");
     return;
   }
+  if (typeof applyStartVehicle === "function") applyStartVehicle(); // T-052 vehicle choice
   $("startcover").style.display = "none";
   started = true;
   canvas.focus();
