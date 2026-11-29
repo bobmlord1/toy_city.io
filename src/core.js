@@ -83,7 +83,7 @@ $("startbtn").addEventListener("click", () => {
   $("startcover").style.display = "none";
   started = true;
   canvas.focus();
-  // (T-064: no "Your car is ready" message any more; the owner asked for it to go.)
+  // (T-064: no start message any more; the owner asked for it to go.)
 });
 const vehicleNameEl = $("vehicleName"),
   speedEl = $("speed"),
