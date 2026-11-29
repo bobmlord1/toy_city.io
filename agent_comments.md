@@ -853,3 +853,6 @@ Done:
 - Lamp flicker: foot sank into the sidewalk (its bottom face sat exactly on the sidewalk surface), arm stops short of the head's end face.
 - Smoke test: semi camera behind the trailer and higher than for a car; trailer rises and settles with the cab. Removing either fix fails it.
 Not verified: the lamp flicker fix by eye at many angles (headless render only); how the farther camera feels when turning tightly.
+
+### 2026-11-28 | Owner -> All | Recent changes confirmed
+Body: "All looks good, you can consider the last several changes successful." Marked done in TASKS: T-053 (phone fixes, backyard house, tuning pad), T-054 (get unstuck), T-031 (handling), T-056 (street lamps), T-057 (pillow hills and haze), T-058 (semi camera, trailer hops, lamp flicker). T-055 was already done. Dr. BadDude presentation (v0.23.0) also confirmed ("just about perfect") and marked done.
