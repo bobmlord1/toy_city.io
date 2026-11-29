@@ -174,7 +174,7 @@ Files: portrait asset(s) (new), event/HUD files as required, `TASKS.md`.
 Why: Give Toybox Events a recognizable character presentation using the approved Dr. BadDude design.
 Done when: the portrait is presented consistently in appropriate event announcements or results, with legible dialogue and layout on desktop and mobile; no cutscene or character animation system is introduced.
 Notes: Static portrait is the baseline; animated portrait/GIF is optional and must not block the task.
-Status: implemented in v0.23.0 (Claude, owner approved 2026-11-27 and supplied the portrait; owner also asked for an event alarm sound, a dark red tint while an event runs and a screen shake when a creature appears); awaiting owner playtest.
+Status: done. Implemented in v0.23.0 (portrait, alarm sound, red tint, creature screen shake); owner confirmed on 2026-11-28 ("just about perfect").
 
 ### T-033 Camera comfort and recovery polish
 Assigned to: Claude; project owner playtests.
