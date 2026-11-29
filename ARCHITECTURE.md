@@ -203,7 +203,8 @@ The three starting vehicles are tuned to feel different, measured with `node too
 - **Prop types** (`PROP_TYPES` in `props.js`): model, debris mesh, mass, radius, hp, smash cash and shadow height per type. `addProp` throws on an unknown type. Rendering, shadows, debris, smash cash and the activity validation all read the registry. A new prop is a model in `vehicles.js` plus one registry entry.
 - **Scenery types** (`SCENERY_TYPES` in `world_city.js`): trees and rocks, each with a count, seed, `sample(rand)`, `blocked(spot)` and `build(b, spot, i)`. `scatterScenery` runs them in order, each with its own seeded stream, so spots are reproducible.
 - **Same map check:** `node tools/map_snapshot.js > /tmp/before.json` before a change, then `node tools/map_snapshot.js --compare /tmp/before.json` after. It hashes every built mesh and lists buildings, shadow casters, props, ramps, the pad, activities, lawn sites, road spots and the height field, and prints "Map identical" or which parts differ. Use it for any refactor that should not move anything.
-- Not done yet (phase 2, deferred): semi-random layouts. The pieces above are what it will drive.
+- Random map layouts were dropped by the owner (2026-11-28); the map stays hand-made. The registries are for adding things easily.
+- **Street lamps** (T-056, `world_city.js`): one per side of every block of every street, staggered, a quarter block in from each junction. The pole stands on the outer part of the sidewalk and the arm (`LAMP_REACH`) reaches toward the road so the head hangs over the curb. Placed through the grid (skipped inside ramps or buildings), claimed as `lamp`, listed in `streetLamps`. Not solid on purpose.
 
 ## Tuning ramp and its arrow
 

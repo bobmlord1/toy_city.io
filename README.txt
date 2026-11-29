@@ -1,4 +1,4 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.30.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.30.1
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -183,3 +183,6 @@ Version 0.29.0:
 
 Version 0.30.0:
 - Behind the scenes: the city is now built from data. Buildings, ramps, trees, rocks and props all record their spot on one shared map, so nothing can be placed on top of anything else. Ramps (including the tuning ramp) can be moved by changing one line, and a new smashable prop is one entry in a list. The city itself looks and plays exactly the same.
+
+Version 0.30.1:
+- Street lights now stand only on sidewalks, along every street, with the light hanging out over the road. No more lamps in the middle of the grass.

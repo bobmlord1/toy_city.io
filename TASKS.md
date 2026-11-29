@@ -323,7 +323,14 @@ Assigned to: Claude. Owner asked 2026-11-28 ("let's do phase 1, the randomizatio
 Files: `src/map_grid.js` (new), `tools/map_snapshot.js` (new), `src/world_config.js`, `src/world_city.js`, `src/props.js`, `src/events.js`, `src/economy.js`, `src/camera_render.js`, `src/shadows.js`, `src/collisions.js`, `src/activities.js`, `index.html`, `tools/smoke_test.js`, docs.
 Why: make new props and scenery easy to add and set up for semi-random maps later.
 Done when: one shared grid decides where things may go; ramps (including the tuning ramp with its pad and functions) are reusable and placed by one line; props, trees and rocks come from registries; the map is unchanged (snapshot identical).
-Status: implemented in v0.30.0; awaiting owner review. Phase 2 (semi-random maps) deferred.
+Status: done. Owner checked v0.30.0 on 2026-11-28 ("things still seem to be working"). Phase 2 (random maps) dropped by the owner.
+
+### T-056 Street lamps only beside roads
+Assigned to: Claude. Owner asked 2026-11-28 ("street lights can appear in the middle of nowhere").
+Files: `src/world_city.js`, `tools/smoke_test.js`, docs.
+Why: the old lamps lined a crossroad at x = 6 that no longer exists, so they stood in the grass.
+Done when: every lamp stands on a sidewalk beside a road with its arm and light reaching over the road, none at junctions, in buildings or ramps.
+Status: implemented in v0.30.1; awaiting owner playtest.
 
 ## Unnumbered backlog
 

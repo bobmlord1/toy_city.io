@@ -1830,6 +1830,31 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (pad.cur[0] !== 0 || Math.abs(pad.cur[1] - 14.9) > 1e-9 || Math.abs(pad.cur[2] - 12) > 1e-9) failures.push("Ramp asset: live pad is not derived from upgradeRamp " + JSON.stringify(pad.cur));
 }
 
+// ---- T-056: street lamps only beside roads, arm over the road ----
+{
+  const L = get(`(() => {
+    const bad = [];
+    for (const l of streetLamps) {
+      const across = l.along === "z" ? l.x - l.street : l.z - l.street; // pole offset from the centre line
+      const onSidewalk = Math.abs(across) > ROAD_HALF_WIDTH && Math.abs(across) < SIDEWALK_OUTER;
+      const nearest = streetLines.reduce((m, s) => Math.min(m, Math.abs((l.along === "z" ? l.x : l.z) - s)), 1e9);
+      const tipAcross = across + (l.along === "z" ? l.dx : l.dz) * LAMP_REACH;
+      const faces = Math.abs(tipAcross) < Math.abs(across) && Math.abs(tipAcross) < ROAD_HALF_WIDTH + 0.5;
+      const atJunction = streetLines.some(s => Math.abs((l.along === "z" ? l.z : l.x) - s) < SIDEWALK_OUTER + 2);
+      if (!onSidewalk || nearest > SIDEWALK_OUTER || !faces || atJunction) bad.push(l);
+      if (mapBlocked(l.x, l.z, 0.3, 0.3, { building: 0, ramp: 0.5 })) bad.push(l);
+    }
+    const spots = [];
+    const walk = (o, id) => { if (!o || typeof o !== "object") return; if (Number.isFinite(o.x) && Number.isFinite(o.z)) spots.push({ id, x: o.x, z: o.z }); for (const k in o) walk(o[k], id); };
+    for (const a of activityDefs) walk(a, a.id);
+    for (const sp of spots) for (const l of streetLamps) if (Math.hypot(sp.x - l.x, sp.z - l.z) < 3) bad.push({ activity: sp.id, l });
+    return { n: streetLamps.length, spots: spots.length, bad: bad.slice(0, 3), nBad: bad.length };
+  })()`);
+  if (L.spots < 40) failures.push("Street lamps: activity spot scan found too few spots (" + L.spots + ")");
+  if (L.n < 150) failures.push("Street lamps: expected lamps along every street, got " + L.n);
+  if (L.nBad) failures.push("Street lamps: " + L.nBad + " lamps off the sidewalk, not facing the road, at a junction or in something " + JSON.stringify(L.bad));
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);
