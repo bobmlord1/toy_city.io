@@ -1226,7 +1226,7 @@ const turnCheck = get(`(() => { const near = (val) => streetLines.reduce((b, l) 
   for (let f = 0; f < 2 * 3600; f++) { updatePhysics(1 / 60); if (f % 6) continue;
     for (const v of trafficFleet) { if (v.aiKnockTime > 0) continue;
       const leg = v.trafficLeg;
-      if (leg.turn && v.trafficProgress > leg.lineLength + 1) { turnSamples++; if (Math.hypot(v.vx, v.vz) > TRAFFIC_YAW_RATE * ((leg.length - leg.lineLength) / (Math.PI / 2)) + 0.5) fastTurns++; }
+      if (leg.turn && v.trafficProgress > leg.lineLength + 1) { turnSamples++; if (Math.hypot(v.vx, v.vz) > TRAFFIC_TURN_SPEED_RATE * ((leg.length - leg.lineLength) / (Math.PI / 2)) + 0.5) fastTurns++; }
       const s = Math.sin(v.yaw), c = Math.cos(v.yaw), alongZ = Math.abs(c) >= Math.abs(s);
       const along = alongZ ? Math.abs(v.z - near(v.z)) : Math.abs(v.x - near(v.x));
       if (along < 9 || along > 30) continue;
@@ -1708,7 +1708,8 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
     controlled.x = 300; controlled.z = 300; drawUpgradeArrow(null); const away = calls.length;
     controlled.x = padCenter.x; controlled.z = padCenter.z; controlled.vx = controlled.vz = 0; drawUpgradeArrow(null); const parked = calls.length - away;
     Object.assign(controlled, saved); draw = real; return { away, parked }; })()`);
-  if (arrow.away !== 1 || arrow.parked !== 0) failures.push("Tuning pad arrow: should show away from the pad and hide while parked on it " + JSON.stringify(arrow));
+  const nPads = get("tuningPads.length");
+  if (arrow.away !== nPads || arrow.parked !== nPads - 1) failures.push("Tuning pad arrow: one per pad, hidden over the pad you are parked on " + JSON.stringify(arrow));
   if (!/drawUpgradeArrow\(vp\)/.test(read("src/camera_render.js"))) failures.push("Tuning pad arrow: not drawn each frame");
   // The backyard house stands in front of the far fence, and the cash total is never cut to dots.
   const house = get("({ h: BACKYARD_HOUSE, fence: BACKYARD_FENCE })");
@@ -1796,7 +1797,7 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   })()`);
   if (g.nBad) failures.push("Map grid: " + g.nBad + " overlapping footprints, e.g. " + JSON.stringify(g.bad));
   if (g.counts.some(n => n === 0)) failures.push("Map grid: a kind claimed nothing " + JSON.stringify(g.counts));
-  if (JSON.stringify(g.rampIds) !== JSON.stringify(["east-stunt", "north-stunt", "upgrade", "west-stunt"])) failures.push("Map grid: ramps not all claimed " + JSON.stringify(g.rampIds));
+  if (JSON.stringify(g.rampIds) !== JSON.stringify(["east-stunt", "north-stunt", "upgrade", "upgrade-ne", "upgrade-nw", "upgrade-se", "upgrade-sw", "west-stunt"])) failures.push("Map grid: ramps not all claimed " + JSON.stringify(g.rampIds));
   if (!g.propTypesOk) failures.push("Prop registry: a prop has a type missing from PROP_TYPES");
   if (g.scenery.join() !== "tree,rock") failures.push("Scenery registry: expected tree and rock entries");
 
@@ -1915,6 +1916,45 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (!(S.s.behindRig > S.c.back && S.s.up > S.c.up * 1.4)) failures.push("Semi camera: should sit behind the trailer's back end and higher than for a car " + JSON.stringify(S));
   if (Math.abs(S.lifted - 1.5) > 0.01) failures.push("Semi trailer: should rise with the cab on a hop (lifted " + S.lifted + ")");
   if (Math.abs(S.settled) > 0.01) failures.push("Semi trailer: should come back down with the cab (" + S.settled + ")");
+}
+
+// ---- T-059: five tuning pads, each one fully working ----
+{
+  const P = get(`(() => {
+    const out = [];
+    const v = controlled, saved = { x: v.x, z: v.z, y: v.y, yaw: v.yaw }, cash0 = cash;
+    for (const p of tuningPads) {
+      const r = { id: p.ramp.id };
+      v.x = p.center.x; v.z = p.center.z; v.vx = v.vz = 0; v.yawRate = 0; v.grounded = true; v.yaw = 0; v.y = driveSurfaceH(v.x, v.z);
+      r.at = atUpgradePad(); r.near = nearUpgradePad(v);
+      r.deck = v.y - terrainH(v.x, v.z);
+      v.x = p.center.x + 12; r.awayAt = atUpgradePad();
+      // Coasting slowly past the crest, the stop assist pulls toward this pad's centre.
+      v.x = p.center.x + 1.5; v.z = p.ramp.crestZ + 1; v.vx = 0; v.vz = 0;
+      const d0 = Math.hypot(v.x - p.center.x, v.z - p.center.z);
+      for (let i = 0; i < 60; i++) upgradePadAssist(v, 1 / 60, false);
+      r.pulled = Math.hypot(v.x + v.vx - p.center.x, v.z + v.vz - p.center.z) < d0;
+      out.push(r);
+    }
+    Object.assign(v, saved); v.vx = v.vz = 0; cash = cash0;
+    return out;
+  })()`);
+  for (const r of P) {
+    if (!r.at || !r.near || r.awayAt) failures.push("Tuning pad " + r.id + ": pad area wrong " + JSON.stringify(r));
+    if (!(r.deck > 1.0)) failures.push("Tuning pad " + r.id + ": car is not up on the ramp deck " + JSON.stringify(r));
+    if (!r.pulled) failures.push("Tuning pad " + r.id + ": stop assist does not pull toward this pad");
+  }
+  // Buying an upgrade works on a far pad too.
+  const buy = get(`(() => { const p = tuningPads[3], v = controlled, saved = { x: v.x, z: v.z, yaw: v.yaw }, cash0 = cash;
+    v.x = p.center.x; v.z = p.center.z; v.vx = v.vz = 0; v.y = driveSurfaceH(v.x, v.z); cash = 1e6;
+    const lvl = v.topSpeedLevel, max0 = v.maxSpeed, paid0 = paidUpgradeCount; purchaseTopSpeedUpgrade(); const bought = v.topSpeedLevel - lvl;
+    v.topSpeedLevel = lvl; v.maxSpeed = max0; paidUpgradeCount = paid0; Object.assign(v, saved); cash = cash0; return bought; })()`);
+  if (buy !== 1) failures.push("Tuning pad: could not buy an upgrade at " + "upgrade-se (" + buy + ")");
+  // Pads are spread out: from anywhere on the map the nearest pad is within reach.
+  const far = get(`(() => { let worst = 0; for (let x = -430; x <= 430; x += 10) for (let z = -430; z <= 430; z += 10)
+    worst = Math.max(worst, Math.min(...tuningPads.map(p => Math.hypot(x - p.center.x, z - p.center.z)))); return worst; })()`);
+  if (far > 330) failures.push("Tuning pads: some spot is " + far.toFixed(0) + " units from the nearest pad");
+  if (!/tuningPads/.test(read("src/hud.js"))) failures.push("Tuning pads: not shown on the minimap");
 }
 
 if (failures.length) {

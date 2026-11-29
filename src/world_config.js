@@ -31,7 +31,18 @@ function makeRamp(id, x, startZ, { halfWidth, rise, up = 6, flat = 6, down = 6, 
 // x and startZ here only; the pad, its stripes, the stop assist, the upgrade panel area, the
 // shadows and the floating arrow all follow (tuningPadLayout below).
 // (v0.28.1 moved it from startZ 20 to 14: its far end ran into the sidewalk at z = 55.)
-const upgradeRamp = makeRamp("upgrade", 32, 14, { halfWidth: 5.2, rise: 1.25, up: 6, flat: 14, down: 6, style: "tuning" });
+// T-059: four more tuning ramps, one in each quarter of the city a block in from the corners,
+// so a tuning pad is never far away. Each is one line; spots were picked clear of buildings,
+// props, hills and activity spots (the smoke test checks).
+const tuningRampShape = { halfWidth: 5.2, rise: 1.25, up: 6, flat: 14, down: 6, style: "tuning" };
+const tuningRamps = [
+  makeRamp("upgrade", 32, 14, tuningRampShape),
+  makeRamp("upgrade-ne", 209, 207, tuningRampShape),
+  makeRamp("upgrade-nw", -203, 193, tuningRampShape),
+  makeRamp("upgrade-se", 222, -251, tuningRampShape),
+  makeRamp("upgrade-sw", -241, -243, tuningRampShape),
+];
+const upgradeRamp = tuningRamps[0]; // the original pad near the start
 // The gold tuning pad on the tuning ramp's deck, measured from the ramp's start. Pad and stripes
 // sit above the deck surface, so anything drawn on the ramp (like shadows) must clear
 // stripeLift + stripeHeight.
@@ -55,7 +66,9 @@ function tuningPadLayout(r) {
     panelZ1: s + 21.5,
   };
 }
-const upgradePad = tuningPadLayout(upgradeRamp);
+// Every tuning pad: its ramp plus the layout (pad.ramp, pad.centerZ, pad.acceptZ0, ...).
+const tuningPads = tuningRamps.map((r) => ({ ramp: r, ...tuningPadLayout(r) }));
+const upgradePad = tuningPads[0];
 // Stunt ramps: shorter toy ramps in contrasting colours. Keep their footprints clear of
 // buildings and trees (the map grid does this for anything placed after them).
 const stuntRamps = [
@@ -63,7 +76,7 @@ const stuntRamps = [
   makeRamp("east-stunt", 78, -32, { halfWidth: 4.8, rise: 2.15, color: [0.13, 0.72, 0.77] }),
   makeRamp("north-stunt", -74, 76, { halfWidth: 4.5, rise: 1.75, color: [0.75, 0.36, 0.92] }),
 ];
-const allRamps = [upgradeRamp, ...stuntRamps];
+const allRamps = [...tuningRamps, ...stuntRamps];
 // City-wide coordinate grid and shared street-kit dimensions.
 const WORLD_HALF = 440,
   WORLD_SIZE = 880;
@@ -191,11 +204,7 @@ function driveSurfaceH(x, z) {
   return streetTop === null ? rampTop : Math.max(rampTop, streetTop);
 }
 function isOnUpgradeRamp(x, z) {
-  return (
-    Math.abs(x - upgradeRamp.x) <= upgradeRamp.halfWidth &&
-    z >= upgradeRamp.startZ &&
-    z <= upgradeRamp.endZ
-  );
+  return tuningRamps.some((r) => Math.abs(x - r.x) <= r.halfWidth && z >= r.startZ && z <= r.endZ);
 }
 function isNearAnyRamp(x, z, margin = 1.5) {
   return allRamps.some(

@@ -140,6 +140,32 @@ function drawMap() {
   ctx.stroke();
   ctx.setLineDash([]);
 
+  // T-059: tuning pads as small gold squares with an up arrow (only when in view; there are five,
+  // so one is always fairly close). Drawn first so activity and event markers sit on top.
+  const padSize = Math.max(5, 7 * scale);
+  for (const pad of tuningPads) {
+    const [x, y] = project(pad.ramp.x, pad.centerZ);
+    if (x < -padSize || x > W + padSize || y < -padSize || y > H + padSize) continue;
+    ctx.fillStyle = "#F7C030";
+    ctx.strokeStyle = "#F4F1E8";
+    ctx.lineWidth = Math.max(1.2, 1.8 * scale);
+    ctx.beginPath();
+    ctx.rect(x - padSize, y - padSize, padSize * 2, padSize * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y - padSize * 0.7);
+    ctx.lineTo(x + padSize * 0.6, y + padSize * 0.05);
+    ctx.lineTo(x + padSize * 0.22, y + padSize * 0.05);
+    ctx.lineTo(x + padSize * 0.22, y + padSize * 0.7);
+    ctx.lineTo(x - padSize * 0.22, y + padSize * 0.7);
+    ctx.lineTo(x - padSize * 0.22, y + padSize * 0.05);
+    ctx.lineTo(x - padSize * 0.6, y + padSize * 0.05);
+    ctx.closePath();
+    ctx.fillStyle = "#2E8B3A";
+    ctx.fill();
+  }
+
   // Activity markers (src/activities.js): the running activity's objective, or every start pad
   // when none is running. Colors come from ACTIVITY_MAP_COLORS. Markers flagged "pin" stay on
   // the map edge when they are out of view, so there is always a direction to drive.

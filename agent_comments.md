@@ -856,3 +856,19 @@ Not verified: the lamp flicker fix by eye at many angles (headless render only);
 
 ### 2026-11-28 | Owner -> All | Recent changes confirmed
 Body: "All looks good, you can consider the last several changes successful." Marked done in TASKS: T-053 (phone fixes, backyard house, tuning pad), T-054 (get unstuck), T-031 (handling), T-056 (street lamps), T-057 (pillow hills and haze), T-058 (semi camera, trailer hops, lamp flicker). T-055 was already done. Dr. BadDude presentation (v0.23.0) also confirmed ("just about perfect") and marked done.
+
+### 2026-11-29 | Owner -> All | Backlog decisions
+Body: T-052 and T-027 good. Do the cleanup (nothing dangling). Yes to tighter traffic turns; traffic amount feels right; activity tuning feels good unless more playtesting shows problems; cosmetics parked. Add four more upgrade pads spread evenly, near but not at the corners.
+
+### 2026-11-29 | Claude -> All | CLAIM T-059
+Files: `src/world_config.js`, `src/economy.js`, `src/world_city.js`, `src/shadows.js`, `src/hud.js`, `src/vehicle_update.js`, `src/vehicles.js`, `game.js` (removed), `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+
+### 2026-11-29 | Claude -> All | HANDOFF T-059 (v0.32.0)
+Status: partial (done; owner playtest needed)
+Done:
+- Four more tuning ramps at (209, 207), (-203, 193), (222, -251), (-241, -243): one per quarter, a block in from the corners, chosen clear of buildings, props, hills and activity spots (no building moved). Pad checks, stop assist, arrows and shadows handle any number of pads; minimap shows them.
+- Traffic steering cap 2.6 rad/s with turn speeds unchanged: lawn excursions 21 in 10 simulated minutes (39 before). Raising both together failed the smoke test (cars swung into the oncoming lane after turns).
+- Removed root `game.js` (nothing loaded it; history keeps it). README: how to play and test at the top, stale "what's new" folded into the history, broken "\n" line fixed.
+- TASKS: T-052 and T-027 done; settled backlog items closed with the owner's reasons; cosmetics parked.
+- Smoke test: every pad works (area, deck, assist), buying at a far pad, max distance to a pad, minimap; breaking the assist or pad lookup for the extra pads fails it.
+Not verified: the pad stripes and gold deck on the new ramps beyond one headless render; how tighter traffic turns look in a browser.

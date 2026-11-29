@@ -124,7 +124,8 @@ Files: startup screen/UI files, vehicle selection/configuration files as require
 Why: The startup screen's milestone text is stale and its appearance no longer matches the game's molded-plastic UI; add a simple way to choose the player's starting vehicle.
 Done when: the startup screen has a cohesive visual style matching the in-game HUD; stale milestone wording is removed entirely and replaced with a single generic Toy City description; players can browse available starting vehicles using visible arrow controls and swipe on touch; the selected vehicle is clearly shown and selection works reliably on desktop and mobile.
 Notes: Keep the screen concise and child-friendly. Reuse existing vehicles and selection systems where practical; no new vehicle types or gameplay systems. Avoid clutter and preserve the existing PBR and sound settings as appropriate. Vehicle cards/selection should also give a short, child-readable explanation of each vehicle's strengths and drawbacks (e.g., what it is good at and what may make it harder to drive). Coordinate this description with T-031's handling differentiation pass so the information reflects meaningful, playtested differences; vehicle tuning and descriptions may be completed as a cohesive effort.
-Status: implemented in v0.27.0 (Claude, 2026-11-28): star ratings are computed from the handling numbers and the good/tricky lines describe current handling, so T-031 only needs to revisit the text if it changes a vehicle's character. Awaiting owner playtest.
+Status: implemented in v0.27.0 (Claude, 2026-11-28): star ratings are computed from the handling numbers and the good/tricky lines describe current handling, so T-031 only needs to revisit the text if it changes a vehicle's character.
+Status: done. Owner confirmed after playtest on 2026-11-29.
 
 ### T-027 Gameplay feedback and reward clarity
 <text>Priority: P3 — implementation</text>
@@ -133,7 +134,8 @@ Files: gameplay feedback/HUD files as required, `tools/smoke_test.js`, `TASKS.md
 Why: Make the existing activities, smashing, deliveries, jumps, upgrades, cash and event outcomes immediately understandable and satisfying.
 Done when: critical gameplay actions provide consistent, legible feedback (visual/audio only where existing systems support it), rewards are clearly communicated, and feedback does not obscure driving or stack confusingly across activities/events.
 Notes: Polish existing feedback; do not add new progression or gameplay systems.
-Status: implemented in v0.28.0 (Claude, 2026-11-28): audit found small rewards and big moments sharing one message line (big ones got covered within a fraction of a second), activity and event messages showing the base payout instead of the scaled one, and no visible link between rewards and the cash counter. Awaiting owner playtest.
+Status: implemented in v0.28.0 (Claude, 2026-11-28): audit found small rewards and big moments sharing one message line (big ones got covered within a fraction of a second), activity and event messages showing the base payout instead of the scaled one, and no visible link between rewards and the cash counter.
+Status: done. Owner confirmed after playtest on 2026-11-29.
 
 ### T-028 Traffic behavior polish
 Assigned to: Claude; project owner playtests.
@@ -345,26 +347,26 @@ Files: `src/camera_render.js`, `src/vehicles.js`, `src/collisions.js`, `src/worl
 Done when: the semi's chase camera shows the whole rig; Super Springs hops lift the trailer with the cab; no flicker on the lamp poles.
 Status: done. Owner confirmed after playtest on 2026-11-28.
 
+### T-059 Backlog cleanup, tighter traffic turns, four more tuning pads
+Assigned to: Claude. Owner asked 2026-11-29.
+Files: `src/world_config.js`, `src/economy.js`, `src/world_city.js`, `src/shadows.js`, `src/hud.js`, `src/vehicle_update.js`, `src/vehicles.js`, `game.js` (removed), `index.html`, `tools/smoke_test.js`, `README.txt`, docs.
+Done when: four more tuning pads near (not at) the city corners, each fully working (pad, stop assist, panel, arrow, shadows) and shown on the minimap; traffic steering cap 2.6 rad/s; unused `game.js` removed; README launch/test instructions current; settled backlog items closed.
+Status: implemented in v0.32.0; awaiting owner playtest.
+
 ## Unnumbered backlog
 
 - Discussion, not a task (owner note 2026-11-28): how quickly upgrades max out has the owner thinking about some kind of run-based gameplay. Talk it through before any design or code.
 
 - Renderer: `draw()` rebinds buffers and attribute pointers on every call (about 177 calls a frame), and the matrix helpers allocate a new array per call. Skip rebinding when consecutive draws share a mesh, or use vertex array objects. Needs a real browser to check, so only worth doing if a phone shows frame-rate problems.
-- Optional traffic experiment: raising the AI steering cap from 1.55 to 2.6 rad/s halved moderate lawn excursions in simulation (39 to 21 in 10 minutes) but left severe ones unchanged. It makes turns tighter, which is a visual call for the owner.
 - Intersection yielding: remaining traffic incidents are crossing and oncoming contacts at intersections. Fixing them needs right-of-way rules, which is a design decision before it is a coding task.
-- Activity tuning after playtest: smash payout ($100 for four targets plus $18 per prop), the stunt airtime goal (0.49 s) and whether 24 pads feel like too many or too few.
-- After the owner playtests T-008, reassess whether 24 mixed traffic vehicles feel busy enough and whether desktop/mobile performance remains comfortable; do not add more traffic until that check.
 - Add more smashable physics props in selected districts, using deterministic placement and keeping streets/ramps clear.
-- Distribute upgrade access around the city only if playtesting shows the single tuning pad is inconvenient.
-- Reapply the accepted toy-playset visual direction after the refactor, using the existing WebGL renderer and procedural geometry/material system. See the prior visual-development brief in the project conversation; do not introduce Blender or a new rendering engine.
-- Consider cosmetic rewards (vehicle colors, stickers, city decorations) after the cash/activity loop is balanced.
+- Parked (owner 2026-11-29, no strong feelings): cosmetic rewards (vehicle colors, stickers, city decorations).
 - Treat the flying/hover car as a late-game capstone, not part of the first objective milestone.
-- Optional driving assist. (The un-stick action is T-054.)
-- Replace stale README launch instructions (mentions scripts that are not in the repo).
-- Remove or clearly archive the unused root `game.js` after confirming it is no longer a supported entry point; avoid two apparent sources of truth.
 - Optional: convert `src/` to ES modules only if the shared global scope becomes a real problem.
 
 ## Done
+
+- **Closed backlog items (owner, 2026-11-29):** tighter traffic turns (done in T-059); traffic amount (24 feels right); activity tuning (feels good, reopen only if playtests show problems); upgrade access (four more pads in T-059); toy-playset visual direction (done by the plastic, bevel and knit mat work); driving assist (covered by T-031 handling and T-054 unstuck); stale README and unused `game.js` (T-059).
 
 - **T-016 Smoke test harness repair:** the prop regression checks returned objects instead of JSON, so the test crashed before checking anything. Fixed 2026-11-25; the smoke test runs again.
 - **T-002 — Optional activity system v1:** Added the optional delivery activity loop with visible guidance, completion feedback and cash payout; owner playtested the loop repeatedly and confirmed it is fun.

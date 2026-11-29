@@ -7,7 +7,7 @@
 
 // Imported stylized vehicle assets (Grab3D Cozy Vehicles models, CC0 1.0).
 // Geometry lives in assets/vehicle_meshes.bin and is loaded once by the HTML bootstrap.
-// Keeping binary model data outside game.js avoids a multi-megabyte base64 HTML payload.
+// Keeping binary model data in separate files avoids a multi-megabyte base64 HTML payload.
 const VEHICLE_ASSET_DATA = window.FREE_ROAM_VEHICLE_ASSETS;
 if (!VEHICLE_ASSET_DATA || !VEHICLE_ASSET_DATA.meta || !VEHICLE_ASSET_DATA.buffer)
   throw new Error(

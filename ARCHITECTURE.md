@@ -94,7 +94,7 @@ A traffic car slows to the speed of the nearest traffic car ahead of it in the s
 
 ### Turns (T-028)
 
-Traffic steers at most `TRAFFIC_YAW_RATE` (1.55 rad/s). Turns toward the near lane have an average radius of about 4.3 units, which allows only about 6.7 m/s, while traffic cruises at 7 to 13.5 m/s, so cars used to swing wide into the oncoming lane after turning. `trafficTurnLimit(v)` in `vehicle_update.js` caps the cruise speed on a turning leg at 75% of (yaw rate x average curve radius) and brakes toward it gently (`TRAFFIC_TURN_BRAKE`) before the curve. Measured over four 10-minute `traffic_report.js` seeds: collisions about 30% fewer, opposite-direction contacts about half, lawn excursions about 60% fewer, and wrong-side samples just past intersections from about 780 to about 60 per 2 minutes. Remaining contacts are mostly left turns meeting oncoming cars inside intersections; there is still no right-of-way logic.
+Traffic steered at most `TRAFFIC_YAW_RATE` (1.55 rad/s at the time; 2.6 since T-059, with turn speeds still worked out at 1.55 via `TRAFFIC_TURN_SPEED_RATE`). Turns toward the near lane have an average radius of about 4.3 units, which allows only about 6.7 m/s, while traffic cruises at 7 to 13.5 m/s, so cars used to swing wide into the oncoming lane after turning. `trafficTurnLimit(v)` in `vehicle_update.js` caps the cruise speed on a turning leg at 75% of (yaw rate x average curve radius) and brakes toward it gently (`TRAFFIC_TURN_BRAKE`) before the curve. Measured over four 10-minute `traffic_report.js` seeds: collisions about 30% fewer, opposite-direction contacts about half, lawn excursions about 60% fewer, and wrong-side samples just past intersections from about 780 to about 60 per 2 minutes. Remaining contacts are mostly left turns meeting oncoming cars inside intersections; there is still no right-of-way logic.
 
 ### Buildings (T-020)
 
@@ -205,6 +205,12 @@ The three starting vehicles are tuned to feel different, measured with `node too
 - **Same map check:** `node tools/map_snapshot.js > /tmp/before.json` before a change, then `node tools/map_snapshot.js --compare /tmp/before.json` after. It hashes every built mesh and lists buildings, shadow casters, props, ramps, the pad, activities, lawn sites, road spots and the height field, and prints "Map identical" or which parts differ. Use it for any refactor that should not move anything.
 - Random map layouts were dropped by the owner (2026-11-28); the map stays hand-made. The registries are for adding things easily.
 - **Street lamps** (T-056, `world_city.js`): one per side of every block of every street, staggered, a quarter block in from each junction. The pole stands on the outer part of the sidewalk and the arm (`LAMP_REACH`) reaches toward the road so the head hangs over the curb. Placed through the grid (skipped inside ramps or buildings), claimed as `lamp`, listed in `streetLamps`. Not solid on purpose.
+
+## Tuning pads (T-059)
+
+There are five tuning ramps: `tuningRamps` in `world_config.js` (the original `upgrade` near the start, plus `upgrade-ne`, `upgrade-nw`, `upgrade-se`, `upgrade-sw` a block in from each corner). `tuningPads` holds each ramp with its `tuningPadLayout`, plus `center` (set in `economy.js`). `upgradeRamp`, `upgradePad` and `padCenter` still name the first one. `padAt(x, z)`, `padNear(v)` and `padAssistFor(v)` find which pad a car is on, near or coasting into, so `atUpgradePad`, `nearUpgradePad`, the stop assist, the floating arrows (one per pad, hidden over the one you are parked on), pad shadows and the meshes all work for every pad. The minimap draws each pad in view as a gold square with a green up arrow. To add or move a pad, edit one line in `tuningRamps`; the smoke test checks every pad (pad area, deck height, stop assist), buying at a far pad, and that no spot on the map is more than 330 units from a pad.
+
+Traffic steering: `TRAFFIC_YAW_RATE` (the AI steering cap) is 2.6 rad/s since T-059 (was 1.55), which halves lawn excursions. Turn speeds are still worked out with `TRAFFIC_TURN_SPEED_RATE` = 1.55: tying them to the higher cap let cars take corners faster and swing into the oncoming lane.
 
 ## Semi camera and trailer hops (T-058)
 

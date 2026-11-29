@@ -78,11 +78,12 @@ function buildRampMesh(b, r) {
 }
 // The gold tuning pad and its stripes on the tuning ramp's flat deck (layout: tuningPadLayout).
 function buildTuningPadMesh(b, r) {
-  const px0 = r.x - upgradePad.halfWidth,
-    px1 = r.x + upgradePad.halfWidth,
-    pz0 = upgradePad.z0,
-    pz1 = upgradePad.z1;
-  const py = (x, z) => terrainH(x, z) + rampProfile(x, z) + upgradePad.deckLift;
+  const L = tuningPadLayout(r);
+  const px0 = r.x - L.halfWidth,
+    px1 = r.x + L.halfWidth,
+    pz0 = L.z0,
+    pz1 = L.z1;
+  const py = (x, z) => terrainH(x, z) + rampProfile(x, z) + L.deckLift;
   b.quad(
     [px0, py(px0, pz0), pz0],
     [px0, py(px0, pz1), pz1],
@@ -92,13 +93,15 @@ function buildTuningPadMesh(b, r) {
     [0, 1, 0],
   );
   b.useMaterial(0.15, 0, 0);
-  for (let z = upgradePad.stripeZ0; z < upgradePad.stripeZ1; z += 1.25) {
-    const y = terrainH(r.x, z) + rampProfile(r.x, z) + upgradePad.stripeLift;
-    b.box(r.x - 3.25, y, z - 0.1, r.x + 3.25, y + upgradePad.stripeHeight, z + 0.1, [1.0, 0.94, 0.58]);
+  for (let z = L.stripeZ0; z < L.stripeZ1; z += 1.25) {
+    const y = terrainH(r.x, z) + rampProfile(r.x, z) + L.stripeLift;
+    b.box(r.x - 3.25, y, z - 0.1, r.x + 3.25, y + L.stripeHeight, z + 0.1, [1.0, 0.94, 0.58]);
   }
 }
-buildRampMesh(worldB, upgradeRamp);
-buildTuningPadMesh(worldB, upgradeRamp);
+for (const r of tuningRamps) {
+  buildRampMesh(worldB, r);
+  buildTuningPadMesh(worldB, r);
+}
 for (const r of stuntRamps) buildRampMesh(worldB, r);
 
 const buildingColliders = [];
