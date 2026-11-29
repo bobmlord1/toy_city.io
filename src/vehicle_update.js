@@ -8,7 +8,11 @@
 // T-028: traffic slows for turns. It steers at most TRAFFIC_YAW_RATE, so a turn taken faster
 // than (yaw rate x radius) swings wide into the oncoming lane. Measured before this change:
 // every mid-block head-on contact involved a car that had swung wide out of a turn.
-const TRAFFIC_YAW_RATE = 1.55; // radians per second
+// T-059 (owner 2026-11-29): the steering cap went from 1.55 to 2.6 rad/s for tighter turns and fewer
+// lawn excursions. Turn speeds still use the old rate, so cars do not take corners faster
+// (a faster corner swung wide into the oncoming lane even with the higher cap).
+const TRAFFIC_YAW_RATE = 2.6; // radians per second
+const TRAFFIC_TURN_SPEED_RATE = 1.55; // radians per second, for working out turn speeds
 const TRAFFIC_TURN_SPEED_MARGIN = 0.75; // the Bezier turn is tighter than its average radius
 const TRAFFIC_TURN_BRAKE = 5.5; // gentle braking toward the turn speed (TRAFFIC_BRAKE is 9)
 function trafficTurnLimit(v) {
@@ -16,7 +20,7 @@ function trafficTurnLimit(v) {
   if (!leg || !leg.turn) return Infinity;
   if (leg.turnSpeed === undefined) {
     const radius = (leg.length - leg.lineLength) / (Math.PI / 2); // average radius of the curve
-    leg.turnSpeed = TRAFFIC_YAW_RATE * radius * TRAFFIC_TURN_SPEED_MARGIN;
+    leg.turnSpeed = TRAFFIC_TURN_SPEED_RATE * radius * TRAFFIC_TURN_SPEED_MARGIN;
   }
   const toCurve = leg.lineLength - v.trafficProgress;
   if (toCurve <= 0) return leg.turnSpeed;

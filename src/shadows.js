@@ -41,9 +41,12 @@ function shadowSurfaceH(x, z) {
   const ramp = rampProfile(x, z);
   // The raised area extends one triangle-size past the pad so the step down happens off the pad.
   if (
-    Math.abs(x - upgradeRamp.x) <= upgradePad.halfWidth + SHADOW_MAX_EDGE &&
-    z >= upgradePad.z0 - SHADOW_MAX_EDGE &&
-    z <= upgradePad.z1 + SHADOW_MAX_EDGE
+    tuningPads.some(
+      (p) =>
+        Math.abs(x - p.ramp.x) <= p.halfWidth + SHADOW_MAX_EDGE &&
+        z >= p.z0 - SHADOW_MAX_EDGE &&
+        z <= p.z1 + SHADOW_MAX_EDGE,
+    )
   )
     return (
       terrainH(x, z) + ramp + upgradePad.stripeLift + upgradePad.stripeHeight + SHADOW_RAMP_LIFT

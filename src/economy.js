@@ -90,14 +90,15 @@ function applyUpgrade(v, tier) {
     v.impactMultiplier = Math.pow(1.2, v.impactLevel);
   }
 }
+// T-059: there are several tuning pads (tuningPads in world_config.js); each check finds which one.
+function padAt(x, z) {
+  return (
+    tuningPads.find((p) => Math.abs(x - p.ramp.x) < p.acceptHalfX && z > p.acceptZ0 && z < p.acceptZ1) || null
+  );
+}
 function atUpgradePad() {
   if (onFoot || !controlled) return false;
-  const r = upgradeRamp;
-  return (
-    Math.abs(controlled.x - r.x) < upgradePad.acceptHalfX &&
-    controlled.z > upgradePad.acceptZ0 &&
-    controlled.z < upgradePad.acceptZ1
-  );
+  return !!padAt(controlled.x, controlled.z);
 }
 // ---------------------------------------------------------------------------
 // T-043: gentle help to stop on the gold pad, and a close button for the panel.
@@ -111,7 +112,8 @@ const PAD_ASSIST_REST_RADIUS = 2.2; // most of the pad: the car stops where it i
 const PAD_ASSIST_SIDE_RATE = 0.7; // units/s sideways drift toward the center line
 const PAD_ASSIST_DAMPING = 1.6; // 1/s slowing everywhere in range...
 const PAD_ASSIST_DAMPING_CENTER = 2.6; // ...plus up to this much more near the center
-const padCenter = { x: upgradeRamp.x, z: upgradePad.centerZ }; // middle of the area atUpgradePad() accepts
+for (const p of tuningPads) p.center = { x: p.ramp.x, z: p.centerZ }; // middle of the area atUpgradePad() accepts
+const padCenter = tuningPads[0].center; // the original pad
 let upgradePanelDismissed = false;
 // Floating arrow over the tuning pad (owner playtest 2026-11-28: the pad did not say what it was).
 // A chunky green arrow pointing up ("upgrade") with a white outline, bobbing and turning. It hides
@@ -136,30 +138,40 @@ const upgradeArrowMesh = (() => {
   return b.finish();
 })();
 function drawUpgradeArrow(vp) {
-  if (!onFoot && controlled && atUpgradePad() && Math.hypot(controlled.vx, controlled.vz) < 1.2) return;
+  const parked =
+    !onFoot && controlled && Math.hypot(controlled.vx, controlled.vz) < 1.2 ? padAt(controlled.x, controlled.z) : null;
   const t = performance.now() / 1000;
-  const deck = terrainH(padCenter.x, padCenter.z) + rampProfile(padCenter.x, padCenter.z);
-  const y = deck + UPGRADE_ARROW_HEIGHT + Math.sin(t * 2.4) * 0.35;
-  draw(upgradeArrowMesh, modelMatrix(padCenter.x, y, padCenter.z, t * 1.2, 1.6), vp, [camera.x, camera.y, camera.z]);
+  for (const p of tuningPads) {
+    if (p === parked) continue;
+    const c = p.center;
+    const deck = terrainH(c.x, c.z) + rampProfile(c.x, c.z);
+    const y = deck + UPGRADE_ARROW_HEIGHT + Math.sin(t * 2.4) * 0.35;
+    draw(upgradeArrowMesh, modelMatrix(c.x, y, c.z, t * 1.2, 1.6), vp, [camera.x, camera.y, camera.z]);
+  }
+}
+function padNear(v) {
+  return (
+    (v && tuningPads.find((p) => Math.abs(v.x - p.ramp.x) < p.panelHalfX && v.z > p.panelZ0 && v.z < p.panelZ1)) ||
+    null
+  );
 }
 function nearUpgradePad(v) {
-  return (
-    !!v &&
-    Math.abs(v.x - upgradeRamp.x) < upgradePad.panelHalfX &&
-    v.z > upgradePad.panelZ0 &&
-    v.z < upgradePad.panelZ1
-  );
+  return !!padNear(v);
 }
 // The assist area starts at the top of the ramp (a little before the panel appears), so a car
 // that rolls slowly over the crest is helped onto the pad sooner.
+function padAssistFor(v) {
+  return tuningPads.find((p) => Math.abs(v.x - p.ramp.x) < p.panelHalfX && v.z > p.ramp.crestZ && v.z < p.panelZ1) || null;
+}
 function inPadAssistArea(v) {
-  return Math.abs(v.x - upgradeRamp.x) < upgradePad.panelHalfX && v.z > upgradeRamp.crestZ && v.z < upgradePad.panelZ1;
+  return !!padAssistFor(v);
 }
 function upgradePadAssist(v, dt, driving) {
   if (driving || onFoot || v !== controlled || v.grounded === false || upgradePanelDismissed) return;
-  if (!inPadAssistArea(v) || Math.hypot(v.vx, v.vz) > PAD_ASSIST_MAX_SPEED) return;
-  const dx = padCenter.x - v.x,
-    dz = padCenter.z - v.z,
+  const pad = padAssistFor(v);
+  if (!pad || Math.hypot(v.vx, v.vz) > PAD_ASSIST_MAX_SPEED) return;
+  const dx = pad.center.x - v.x,
+    dz = pad.center.z - v.z,
     d = Math.hypot(dx, dz);
   // No pull once close to the center, so the car comes to rest instead of creeping.
   const pull = Math.min(PAD_ASSIST_MAX_PULL, PAD_ASSIST_PULL * Math.max(0, d - PAD_ASSIST_REST_RADIUS));

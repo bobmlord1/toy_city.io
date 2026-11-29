@@ -1,19 +1,37 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.31.1
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.32.0
 
-WHAT'S NEW
-- Imported toy vehicles now have separately animated wheels.
-- Front wheels steer with A/D and the arrow keys.
-- Wheel rotation follows signed forward/reverse speed.
-- The semi tractor has six animated wheels; its trailer has four independently animated wheels.
-- The pickup, compact car and traffic cars all animate their wheels.
+A toy-city driving game for the browser: drive toy cars, pickups and a semi around a play-mat city, jump ramps, smash crates, run activities and spend your cash on upgrades at the gold tuning pads.
 
-Do not open index.html directly using file://. The game loads its binary vehicle meshes from the assets folder, and browsers restrict fetch() from file URLs.
+HOW TO PLAY LOCALLY
+1. In this folder run:  python3 -m http.server
+2. Open http://localhost:8000 in a browser.
+Do not open index.html directly using file://. The game loads its vehicle models and sounds from the assets folder, and browsers block that from file URLs.
+
+HOW TO TEST
+- npm install jsdom (once), then: node tools/smoke_test.js
+- Other tools in tools/ (soak test, traffic, handling and economy reports, map snapshot) say how to run them at the top of each file.
+- Project docs: DESIGN.md, ARCHITECTURE.md, TASKS.md, AGENTS.md, agent_comments.md.
 
 ASSET LICENSE
 Compact Car, Pickup Truck, Semi Truck and trailer geometry are adapted from the Grab3D Cozy Vehicles collection, dedicated under CC0 1.0.
 CC0 legal text: https://creativecommons.org/publicdomain/zero/1.0/
 Publisher: https://grab3d.com/kits/cozy-vehicles/
-\nVersion 0.9 changes:\n- World expanded to a 4x4 layout of the original play area.\n- Connected avenue grid and perimeter traffic circuit.\n- Twelve persistent traffic vehicles follow the city loop and can be knocked off line.\n- Added varied low-rise, mid-rise and tower buildings across the expanded districts.\n
+Sound and music credits: ASSET_CREDITS.txt
+
+CHANGE HISTORY (oldest first)
+
+Version 0.9 changes:
+- World expanded to a 4x4 layout of the original play area.
+- Connected avenue grid and perimeter traffic circuit.
+- Twelve persistent traffic vehicles follow the city loop and can be knocked off line.
+- Added varied low-rise, mid-rise and tower buildings across the expanded districts.
+
+Wheel animation update (between 0.9 and 0.11):
+- Imported toy vehicles now have separately animated wheels.
+- Front wheels steer with A/D and the arrow keys.
+- Wheel rotation follows signed forward/reverse speed.
+- The semi tractor has six animated wheels; its trailer has four independently animated wheels.
+- The pickup, compact car and traffic cars all animate their wheels.
 
 Version 0.11 changes:
 - Replaced the rolling terrain with a single flat green baseplate.
@@ -22,7 +40,7 @@ Version 0.11 changes:
 - Road runs use discrete chunks and dedicated intersection boxes to avoid overlapping top surfaces.
 
 Version 0.11.2 changes:
-- Code refactor only, no gameplay changes. game.js is now split into files in src/ (load order is listed in index.html).
+- Code refactor only, no gameplay changes. The old single game.js was split into files in src/ (load order is listed in index.html); game.js itself was removed in 0.32.0.
 - Added DESIGN.md, ARCHITECTURE.md, TASKS.md, AGENTS.md and agent_comments.md for the multi-agent workflow.
 - Added tools/smoke_test.js (run: npm install jsdom, then node tools/smoke_test.js).
 - To run locally: python3 -m http.server, then open http://localhost:8000
@@ -195,3 +213,8 @@ Version 0.31.1:
 - The semi's camera now sits behind the trailer and higher up, so you can see the whole truck and the road ahead.
 - Super Springs (and ramp jumps) now lift the semi's trailer along with the cab, so the whole rig hops together.
 - Fixed flickering at the bottom and arm end of the street lights.
+
+Version 0.32.0:
+- Four more gold tuning pads, one in each quarter of the city a block in from the corners, so a pad is never far away. All five show on the minimap as gold squares with an up arrow.
+- Traffic steers more tightly, so cars run onto the lawns about half as often.
+- Removed the old unused game.js and tidied this README (how to play and test are at the top).
