@@ -7,6 +7,14 @@
 
 function frame(t) {
   if (!started) {
+    // T-052: before START, draw the world behind the start card, circling the chosen vehicle.
+    try {
+      const dt = Math.min(0.04, (t - (lastTime || t)) / 1000 || 0.016);
+      lastTime = t;
+      if (engineReady) drawWorld(dt);
+    } catch (error) {
+      /* the start screen still works without the backdrop */
+    }
     requestAnimationFrame(frame);
     return;
   }

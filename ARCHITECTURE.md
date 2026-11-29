@@ -40,6 +40,7 @@ The files in `src/` are **plain scripts that share one global scope**, not ES mo
 | `renderer.js` | `MeshBuilder`, shaders (toy plastic look, T-029), `TOY_LIGHT`, lighting modes, matrices, `draw()`. |
 | `world_config.js` | World size, street dimensions, ramp definitions, ground height (`driveSurfaceH`). |
 | `world_streets.js` | Data-driven street kit and its colliders. |
+| `start_screen.js` | Start screen vehicle picker (arrows, keys, swipe), star ratings from handling numbers, showroom camera, `applyStartVehicle()` (T-052). |
 | `backyard.js` | Backyard scenery around the play mat: real lawn, grass tufts, flowers, fence, house, trees, shrubs, sandbox (T-026). One mesh, drawn first with its own far plane, no colliders. |
 | `world_city.js` | Yard, ramp meshes, buildings, trees, lamps. Ends by building `worldMesh`. |
 | `shadows.js` | Projected shadows. |
@@ -151,6 +152,10 @@ When a car is being held below its top speed by a slower car ahead, `trafficFoll
 - **Level.** Three levels (on 0.55, quiet 0.2, off) on the master gain, cycled by `#soundToggle` or M and kept in localStorage. The button sits just under the dashboard; `placeSoundButton()` re-measures every 0.5 s because the dashboard height changes with the HUD layout. The context is suspended while the tab is hidden.
 - **Hooks.** Crash (every new hit, even when the cooldown blocks the cash), coins for cash, prop smash, creature hit and smash, landing thump, boost, car door, upgrade purchase, activity start, pickup and finish, skip click, event klaxon, comms, ray zap, Turbo, Super Springs hop, Boing bounce, Reward Ring and event wins.
 - **Assets.** MP3 (mono, 56 kbps) for one-shots because every browser decodes it; the two loops are short WAVs so they loop without the MP3 gap. About 290 KB in all. `tools/make_sounds.js` rebuilds the klaxon, boing and both loops; sources are in `ASSET_CREDITS.txt`.
+
+## Start screen (T-052)
+
+Before START, `main.js` still draws the world each frame (no physics), and `updateCamera()` hands over to `showroomCamera()`, which circles the chosen vehicle (the semi is framed on the whole rig) and glides between vehicles when the choice changes. The card sits at the bottom of the screen so the vehicle shows above it. `START_VEHICLES` lists the three starting vehicles (compact, pickup, semi) with a hand-written "good at" and "tricky" line each; Speed (acceleration), Turning (`steerRate`) and Strength (mass plus trailer) are 1 to 3 stars worked out from the real handling numbers, so they stay true after T-031 retunes. Browse with the arrow buttons, Left/Right or A/D, or a horizontal swipe of 40 px or more anywhere on the start screen; Enter starts. The choice is kept in localStorage (`toyCityVehicle`). The START button calls `applyStartVehicle()` (from `core.js`): the chosen vehicle becomes `controlled` and the others are parked where they stand.
 
 ## Backyard scenery (T-026)
 

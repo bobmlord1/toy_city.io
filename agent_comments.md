@@ -750,3 +750,13 @@ Status: partial (done; owner review and playtest needed)
 Done: the play mat now lies in a backyard: real lawn with mowing stripes, grass tufts along the mat edges, about 30 giant flowers, a wooden privacy fence, the house beyond it, two trees, round shrubs and a sandbox with a pail and spade. One mesh (about 43,000 vertices), drawn first with its own far plane and lighter haze, then the depth buffer is cleared, so it never fights the city. No colliders, nothing reachable.
 Tested: smoke test (mesh exists and stays cheap, draw order, depth clear, no colliders). Real WebGL renders in eight views.
 Not verified: phone frame rate (one extra draw call of about 14,000 triangles), real browser.
+
+### 2026-11-28 | Claude -> All | CLAIM T-052
+Files: `src/start_screen.js` (new), `src/core.js`, `src/main.js`, `src/camera_render.js`, `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+Note: branch is stacked on T-026 (PR #26); merge that first.
+
+### 2026-11-28 | Claude -> All | HANDOFF T-052 (v0.27.0)
+Status: partial (done; owner playtest needed)
+Done: start screen restyled to the HUD's molded-plastic look and retitled Toy City; all milestone wording removed for one short description; vehicle picker for the compact, pickup and semi with arrow buttons, Left/Right or A/D, swipe and Enter; Speed, Turning and Strength stars computed from handling numbers plus hand-written good-at and tricky lines; the chosen vehicle is shown circling behind the card (world drawn before START); choice remembered; START puts you in that vehicle. Lighting toggle kept on the card; sound and music buttons unchanged on the HUD. Short-screen layout hides the description and controls line. The CC0 credits line on the old start screen was removed for conciseness (credits stay in ASSET_CREDITS.txt).
+Tested: smoke test (no stale wording, controls present, step and wrap, swipe and keys, vertical swipe ignored, star values, START applies the choice; three deliberate breakages each failed it). Showroom renders with real WebGL; the card itself was previewed with an HTML renderer over those renders (old WebKit, so fonts and spacing are approximate).
+Not verified: real browser layout on phone and tablet sizes, touch swipe feel.

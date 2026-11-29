@@ -69,6 +69,7 @@ function screenShakeOffset(dt) {
   return [k * Math.sin(t * 47), k * 0.7 * Math.sin(t * 61 + 1.3), k * Math.sin(t * 53 + 2.1)];
 }
 function updateCamera(dt) {
+  if (!started && typeof showroomCamera === "function") return showroomCamera(dt); // T-052
   let target, desired;
   if (onFoot) {
     const f = [Math.sin(player.yaw), Math.cos(player.yaw)];

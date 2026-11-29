@@ -1613,6 +1613,45 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (/buildingColliders|props\.push|addProp/.test(read("src/backyard.js"))) failures.push("Backyard: scenery must not add colliders or props");
 }
 
+// ---- T-052: start screen and vehicle choice ----
+{
+  const html = read("index.html");
+  if (/four times wider|24 cars|Free Roam Car Playground/.test(html)) failures.push("Start screen: stale milestone wording is still there");
+  for (const id of ["pickPrev", "pickNext", "pickName", "pickGood", "pickTricky", "lightingToggle", "startbtn"])
+    if (!html.includes('id="' + id + '"')) failures.push("Start screen: missing #" + id);
+  // Browse: next, next, previous; wrap around; the stars follow the real handling numbers.
+  const pick = get(`(() => {
+    const wasStarted = started; started = false; // the picker only works before START
+    const out = [];
+    for (const step of [1, 1, 1, -1]) { changeStartChoice(step); out.push({ i: startChoice, name: document.getElementById("pickName").textContent,
+      stars: startVehicleStars(startVehicle()), good: document.getElementById("pickGood").textContent }); }
+    started = wasStarted; return out; })()`);
+  if (pick.map((p) => p.i).join() !== "1,2,0,2") failures.push("Start screen: arrows should step and wrap (" + pick.map((p) => p.i) + ")");
+  const semi = pick[1];
+  if (!/Semi/.test(semi.name) || semi.stars.strength !== 3 || semi.stars.speed !== 1 || !semi.good) failures.push("Start screen: semi card wrong " + JSON.stringify(semi));
+  const compact = pick[2];
+  if (compact.stars.turning !== 3 || compact.stars.strength !== 1) failures.push("Start screen: compact stars wrong " + JSON.stringify(compact.stars));
+  // Choosing the semi and starting puts the player in the semi.
+  const chosen = get(`(() => { const saved = controlled; startChoice = 2; applyStartVehicle();
+    const r = { id: controlled.id, parked: controlled.parked, compactParked: vehicles.find(v => v.id === "starter").parked };
+    controlled.parked = true; controlled = saved; saved.parked = false; startChoice = 0; renderStartChoice(); return r; })()`);
+  if (chosen.id !== "semi" || chosen.parked || !chosen.compactParked) failures.push("Start screen: choosing the semi should start you in it " + JSON.stringify(chosen));
+  // Swipe left on the start screen and the arrow keys also browse.
+  const sw = get(`(() => { const wasStarted = started; started = false; startChoice = 0;
+    const cover = document.getElementById("startcover");
+    cover.dispatchEvent(new MouseEvent("pointerdown", { clientX: 300, clientY: 400 }));
+    cover.dispatchEvent(new MouseEvent("pointerup", { clientX: 200, clientY: 410 }));
+    const afterSwipe = startChoice;
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
+    const afterKey = startChoice;
+    cover.dispatchEvent(new MouseEvent("pointerdown", { clientX: 300, clientY: 400 }));
+    cover.dispatchEvent(new MouseEvent("pointerup", { clientX: 290, clientY: 300 })); // vertical: ignored
+    const afterVertical = startChoice;
+    startChoice = 0; renderStartChoice(); started = wasStarted; return { afterSwipe, afterKey, afterVertical }; })()`);
+  if (sw.afterSwipe !== 1 || sw.afterKey !== 0 || sw.afterVertical !== 0) failures.push("Start screen: swipe or keys did not browse " + JSON.stringify(sw));
+  if (!/applyStartVehicle\(\)/.test(read("src/core.js"))) failures.push("Start screen: START must apply the chosen vehicle");
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);
