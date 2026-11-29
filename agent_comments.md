@@ -934,3 +934,17 @@ Done:
 - T-062 marked done.
 Note for design (ChatGPT): DESIGN.md's Audience section still mentions "a persistent manual override" for the HUD profile; that no longer exists.
 Not verified: the cash panel's look without the button on a phone (no browser rendering here).
+
+### 2026-11-29 | Owner -> All | Start error after v1.0.2; remove start message
+Body: "game could not start: null is not an object evaluating start button disabled false". Remove the "Your car is ready" pop-up.
+
+### 2026-11-29 | Claude -> All | CLAIM + HANDOFF T-064 (v1.0.3)
+Files: `index.html`, `src/core.js`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+Status: partial (owner device check needed)
+Done:
+- Cause: scripts were always requested as `?v=0.22.1`, so Safari reused a cached `input.js` (which still looked for the removed layout button) with the new page. That error replaced the start card, and then main.js failed to find the start button, which is the message the owner saw.
+- Loader now uses `GAME_VERSION` from the page title for every script and the vehicle model files. Rule (in ARCHITECTURE): bump the title version every release.
+- `showFatalError` keeps the first error and stops the loader.
+- Removed the "Your car is ready" message.
+- Smoke test checks the loader versioning and the removed message.
+Not verified: on the iPhone. If Safari still holds the old page itself, one reload after GitHub Pages updates (up to about 10 minutes) clears it.

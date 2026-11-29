@@ -2067,6 +2067,16 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (!lost.prevented || lost.cover !== "flex" || !lost.reload || lost.started) failures.push("iOS: lost graphics should show the restart card " + JSON.stringify(lost));
 }
 
+// ---- T-064: files are requested with the current game version (no stale cached scripts) ----
+{
+  const html = read("index.html");
+  if (/\?v=[0-9]/.test(html)) failures.push("Loader: a fixed ?v= version is back in index.html; use GAME_VERSION");
+  if (!/s\.src="src\/"\+name\+"\.js\?v="\+GAME_VERSION/.test(html)) failures.push("Loader: scripts must be requested with ?v=GAME_VERSION");
+  if (!/const GAME_VERSION=\(document\.title\.match/.test(html) || !/<title>Toy City · v[0-9]+\.[0-9]+\.[0-9]+<\/title>/.test(html))
+    failures.push("Loader: GAME_VERSION must come from the page title, which must hold the version");
+  if (/Your car is ready/.test(read("src/core.js"))) failures.push("Start: the 'Your car is ready' message was removed at the owner's request");
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

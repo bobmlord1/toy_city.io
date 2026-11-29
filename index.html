@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#152a34">
-<title>Toy City · v1.0.2</title>
+<title>Toy City · v1.0.3</title>
 <style>
   :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
   * { box-sizing: border-box; }
@@ -498,11 +498,15 @@ body.hud-mobile #upgradeClose{width:44px;height:44px;top:4px;right:4px}
 </div>
 <script>
 (async()=>{
+ // T-064: every file is requested with the game version from the page title, so after
+ // an update browsers fetch the new scripts instead of mixing cached old ones with the new page.
+ // (The old fixed version tag 0.22.1 let Safari run a cached input.js that looked for a removed button.)
+ const GAME_VERSION=(document.title.match(/v([0-9.]+)/)||[])[1]||String(Date.now());
  const button=document.getElementById("startbtn");
  button.disabled=true;button.textContent="LOADING VEHICLES…";
  try {
   if(location.protocol==="file:") throw new Error("This version uses separate model files. Please start it with run_game.py (or start_game_linux.sh) instead of opening index.html directly.");
-  const [metaResponse,geometryResponse]=await Promise.all([fetch("assets/vehicle_meshes.json"),fetch("assets/vehicle_meshes.bin")]);
+  const [metaResponse,geometryResponse]=await Promise.all([fetch("assets/vehicle_meshes.json?v="+GAME_VERSION),fetch("assets/vehicle_meshes.bin?v="+GAME_VERSION)]);
   if(!metaResponse.ok||!geometryResponse.ok)throw new Error("Could not load the vehicle model files from the assets folder.");
   const meta=await metaResponse.json();const buffer=await geometryResponse.arrayBuffer();
   window.FREE_ROAM_VEHICLE_ASSETS={meta,buffer};
@@ -510,7 +514,7 @@ body.hud-mobile #upgradeClose{width:44px;height:44px;top:4px;right:4px}
   // To add a file: create it in src/ and add it to this list (see ARCHITECTURE.md).
   const SCRIPTS=["core", "audio", "music", "renderer", "world_config", "map_grid", "world_streets", "world_city", "backyard", "shadows", "vehicles", "props", "state", "economy", "activities", "events", "interaction", "feedback", "unstuck", "start_screen", "input", "collisions", "vehicle_update", "physics", "camera_render", "hud", "main"];
   for(const name of SCRIPTS){
-   await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="src/"+name+".js?v=0.22.1";s.onload=resolve;s.onerror=()=>reject(new Error("Could not load src/"+name+".js. Check that the src folder is next to index.html."));document.body.appendChild(s);});
+   await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="src/"+name+".js?v="+GAME_VERSION;s.onload=resolve;s.onerror=()=>reject(new Error("Could not load src/"+name+".js. Check that the src folder is next to index.html."));document.body.appendChild(s);});
    if(window.TOY_CITY_FATAL)return;
   }
  } catch(error) {

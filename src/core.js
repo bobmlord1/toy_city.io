@@ -21,7 +21,13 @@ if (!gl) {
 const $ = (id) => document.getElementById(id);
 let started = false;
 let engineReady = false;
+let fatalShown = false;
 function showFatalError(title, detail, advice = null, offerReload = false) {
+  // Keep the first error on screen: it is the cause. Later ones are usually knock-on errors
+  // (for example code looking for the start button the error card just replaced).
+  if (fatalShown) return;
+  fatalShown = true;
+  window.TOY_CITY_FATAL = true; // the loader stops loading further scripts
   started = false;
   const cover = $("startcover");
   const card = $("startcard");
@@ -77,7 +83,7 @@ $("startbtn").addEventListener("click", () => {
   $("startcover").style.display = "none";
   started = true;
   canvas.focus();
-  say("Your car is ready. Explore wherever you like!", 2600);
+  // (T-064: no "Your car is ready" message any more; the owner asked for it to go.)
 });
 const vehicleNameEl = $("vehicleName"),
   speedEl = $("speed"),
