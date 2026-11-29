@@ -48,7 +48,12 @@ function shadowSurfaceH(x, z) {
     return (
       terrainH(x, z) + ramp + upgradePad.stripeLift + upgradePad.stripeHeight + SHADOW_RAMP_LIFT
     );
-  return driveSurfaceH(x, z) + (ramp > 0 ? SHADOW_RAMP_LIFT : SHADOW_LIFT);
+  // Just past a ramp's ends the ground keeps the ramp lift, so a shadow triangle bridging the
+  // foot of the ramp and the ground cannot dip under either.
+  const nearRampEnd = allRamps.some(
+    (r) => Math.abs(x - r.x) <= r.halfWidth && z >= r.startZ - SHADOW_MAX_EDGE && z <= r.endZ + SHADOW_MAX_EDGE,
+  );
+  return driveSurfaceH(x, z) + (ramp > 0 || nearRampEnd ? SHADOW_RAMP_LIFT : SHADOW_LIFT);
 }
 // A flat triangle stretched across a slope change (a ramp crest, say) cuts through the surface, so
 // near ramps each triangle is split into small pieces and every corner samples the true height.

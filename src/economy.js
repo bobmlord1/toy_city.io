@@ -93,7 +93,7 @@ function applyUpgrade(v, tier) {
 function atUpgradePad() {
   if (onFoot || !controlled) return false;
   const r = upgradeRamp;
-  return Math.abs(controlled.x - r.x) < 3.55 && controlled.z > 32.0 && controlled.z < 37.8;
+  return Math.abs(controlled.x - r.x) < 3.55 && controlled.z > 26.0 && controlled.z < 31.8;
 }
 // ---------------------------------------------------------------------------
 // T-043: gentle help to stop on the gold pad, and a close button for the panel.
@@ -107,20 +107,49 @@ const PAD_ASSIST_REST_RADIUS = 2.2; // most of the pad: the car stops where it i
 const PAD_ASSIST_SIDE_RATE = 0.7; // units/s sideways drift toward the center line
 const PAD_ASSIST_DAMPING = 1.6; // 1/s slowing everywhere in range...
 const PAD_ASSIST_DAMPING_CENTER = 2.6; // ...plus up to this much more near the center
-const padCenter = { x: upgradeRamp.x, z: 34.9 }; // middle of the area atUpgradePad() accepts
+const padCenter = { x: upgradeRamp.x, z: 28.9 }; // middle of the area atUpgradePad() accepts
 let upgradePanelDismissed = false;
+// Floating arrow over the tuning pad (owner playtest 2026-11-28: the pad did not say what it was).
+// A chunky green arrow pointing up ("upgrade") with a white outline, bobbing and turning. It hides
+// while you are parked on the pad, where the upgrade panel takes over.
+const UPGRADE_ARROW_HEIGHT = 3.6; // above the pad deck
+const upgradeArrowMesh = (() => {
+  // A thick flat arrow (it turns, so you see its shape most of the time): bright "level up"
+  // green with a white outline layer behind it so it reads against sky and buildings.
+  const b = new MeshBuilder();
+  const prism = (w, h, shaftW, shaftH, d, color) => {
+    b.box(-shaftW / 2, 0, -d, shaftW / 2, shaftH, d, color); // shaft
+    const y0 = shaftH,
+      y1 = shaftH + h;
+    for (const z of [-d, d]) b.tri([-w / 2, y0, z], [w / 2, y0, z], [0, y1, z], color); // head faces
+    b.quad([-w / 2, y0, -d], [w / 2, y0, -d], [w / 2, y0, d], [-w / 2, y0, d], color, [0, -1, 0]); // head underside
+    b.quad([-w / 2, y0, -d], [-w / 2, y0, d], [0, y1, d], [0, y1, -d], color); // sloped sides
+    b.quad([w / 2, y0, d], [w / 2, y0, -d], [0, y1, -d], [0, y1, d], color);
+  };
+  b.useMaterial(0.32, 0, 0);
+  prism(2.5, 1.5, 0.95, 1.5, 0.22, [0.36, 0.9, 0.32]);
+  prism(2.95, 1.78, 1.35, 1.5, 0.14, [0.98, 0.98, 0.95]); // outline, a little bigger and thinner
+  return b.finish();
+})();
+function drawUpgradeArrow(vp) {
+  if (!onFoot && controlled && atUpgradePad() && Math.hypot(controlled.vx, controlled.vz) < 1.2) return;
+  const t = performance.now() / 1000;
+  const deck = terrainH(padCenter.x, padCenter.z) + rampProfile(padCenter.x, padCenter.z);
+  const y = deck + UPGRADE_ARROW_HEIGHT + Math.sin(t * 2.4) * 0.35;
+  draw(upgradeArrowMesh, modelMatrix(padCenter.x, y, padCenter.z, t * 1.2, 1.6), vp, [camera.x, camera.y, camera.z]);
+}
 function nearUpgradePad(v) {
   return (
     !!v &&
     Math.abs(v.x - upgradeRamp.x) < 6.3 &&
-    v.z > 28.5 &&
-    v.z < 41.5
+    v.z > 22.5 &&
+    v.z < 35.5
   );
 }
 // The assist area starts at the top of the ramp (a little before the panel appears), so a car
 // that rolls slowly over the crest is helped onto the pad sooner.
 function inPadAssistArea(v) {
-  return Math.abs(v.x - upgradeRamp.x) < 6.3 && v.z > upgradeRamp.crestZ && v.z < 41.5;
+  return Math.abs(v.x - upgradeRamp.x) < 6.3 && v.z > upgradeRamp.crestZ && v.z < 35.5;
 }
 function upgradePadAssist(v, dt, driving) {
   if (driving || onFoot || v !== controlled || v.grounded === false || upgradePanelDismissed) return;

@@ -73,8 +73,25 @@ function updateFeedback() {
     if (cash < cashShown || Math.abs(cash - cashShown) < 1) cashShown = cash;
     else cashShown += (cash - cashShown) * CASH_ROLL_SHARE;
     $("cash").textContent = "$" + Math.floor(cashShown).toLocaleString("en-US");
+    fitCashText();
   }
 }
+// Phones: the cash total shrinks its font (down to 8 px) instead of being cut off with dots,
+// and only if it still does not fit is it shortened ($12.3k).
+const CASH_MIN_FONT = 8;
+function fitCashText() {
+  const el = $("cash");
+  if (!el || !el.clientWidth) return;
+  el.style.fontSize = "";
+  let size = parseFloat(getComputedStyle(el).fontSize) || 15;
+  while (el.scrollWidth > el.clientWidth + 0.5 && size > CASH_MIN_FONT) {
+    size -= 1;
+    el.style.fontSize = size + "px";
+  }
+  if (el.scrollWidth > el.clientWidth + 0.5 && cashShown >= 10000)
+    el.textContent = "$" + (Math.floor(cashShown / 100) / 10).toLocaleString("en-US") + "k";
+}
+window.addEventListener("resize", fitCashText);
 // The counter bounces when money arrives (spending just updates it).
 function cashBump() {
   const el = $("cash");

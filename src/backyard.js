@@ -2,7 +2,8 @@
 // =============================================================================
 // src/backyard.js (T-026)
 // The backyard around the play mat: the real lawn the mat lies on (with mowing stripes), tall
-// grass tufts along the mat's edge, a few giant flowers, a wooden fence, the house and two trees.
+// grass tufts along the mat's edge, a few giant flowers, a wooden fence, the house (inside the
+// fence, facing the mat), two trees, shrubs and a sandbox.
 // It is scenery only: no collisions, never reachable (the play area ends at PLAY_LIMIT).
 //
 // Scale: a toy car is about 4 units long, roughly 10 cm, so 1 unit is about 2.5 cm. The fence is a
@@ -18,6 +19,8 @@ const BACKYARD_FAR = 7000;
 const BACKYARD_FOG = [1200, 6500]; // haze start and end for the scenery (the city uses 480 to 1050)
 const BACKYARD_FENCE = { x: 1750, zNear: -1500, zFar: 1900, height: 72, plank: 9 };
 const MAT_EDGE = WORLD_HALF; // the play mat is the lawn box, +-WORLD_HALF
+// The house stands inside the yard, its back to the far fence, facing the mat.
+const BACKYARD_HOUSE = { x: -250, halfWidth: 620, z: 1360, depth: 420, height: 300 };
 
 function buildBackyardMesh() {
   const b = new MeshBuilder();
@@ -112,6 +115,8 @@ function buildBackyardMesh() {
     const x = clamp(Math.cos(a) * r * 1.2, -W.x + 80, W.x - 80),
       z = clamp(Math.sin(a) * r, W.zNear + 80, W.zFar - 80);
     if (Math.max(Math.abs(x), Math.abs(z)) < MAT_EDGE + 40) continue;
+    const Hs = BACKYARD_HOUSE;
+    if (Math.abs(x - Hs.x) < Hs.halfWidth + 120 && z > Hs.z - 140) continue; // not in or at the house
     flower(x, z);
   }
 
@@ -146,38 +151,45 @@ function buildBackyardMesh() {
   fenceSide(-W.x, W.zNear, -W.x, W.zFar);
   fenceSide(-W.x, W.zNear, W.x, W.zNear);
 
-  // --- The house, beyond the far fence: siding, roof, windows, back door and steps. ---
+  // --- The house, inside the yard in front of the far fence: siding, gable roof, windows with
+  // white frames (kept well clear of the corners), and a front door with a porch roof and step.
+  const H = BACKYARD_HOUSE;
+  const hx0 = H.x - H.halfWidth,
+    hx1 = H.x + H.halfWidth,
+    hz = H.z,
+    hd = H.depth,
+    hh = H.height;
   b.useMaterial(0.8, 0, 0);
-  const hz = W.zFar + 380,
-    hw = 620,
-    hh = 300,
-    hd = 420;
-  b.box(-hw - 250, -2, hz, hw - 250, hh, hz + hd, [0.86, 0.84, 0.76]); // walls
-  // Gable roof (ridge runs left to right).
+  b.box(hx0, -2, hz, hx1, hh, hz + hd, [0.86, 0.84, 0.76]); // walls
+  // Gable roof (ridge runs left to right), overhanging the walls a little.
   const roof = [0.55, 0.28, 0.24],
-    rx0 = -hw - 290,
-    rx1 = hw - 210,
+    rx0 = hx0 - 40,
+    rx1 = hx1 + 40,
     ry = hh + 190;
   card([rx0, hh, hz - 40], [rx1, hh, hz - 40], [rx1, ry, hz + hd / 2], roof);
   card([rx0, hh, hz - 40], [rx1, ry, hz + hd / 2], [rx0, ry, hz + hd / 2], roof);
-  card([-hw - 250, hh, hz], [-hw - 250, ry, hz + hd / 2], [-hw - 250, hh, hz + hd], [0.82, 0.8, 0.72]);
-  card([hw - 250, hh, hz], [hw - 250, ry, hz + hd / 2], [hw - 250, hh, hz + hd], [0.82, 0.8, 0.72]);
-  // Windows (dark glass with a white frame) and a door.
+  card([hx0, hh, hz], [hx0, ry, hz + hd / 2], [hx0, hh, hz + hd], [0.82, 0.8, 0.72]);
+  card([hx1, hh, hz], [hx1, ry, hz + hd / 2], [hx1, hh, hz + hd], [0.82, 0.8, 0.72]);
+  // Windows: four upstairs, two downstairs either side of the door, at least 90 from each corner.
   b.useMaterial(0.3, 0, 0);
-  for (const [wx, wy, ww, wh] of [
-    [-650, 150, 110, 100],
-    [-420, 150, 110, 100],
-    [80, 150, 110, 100],
-    [260, 150, 110, 100],
-    [-650, 40, 110, 80],
-    [260, 40, 110, 80],
-  ]) {
-    b.box(wx - 6, wy - 6, hz - 4, wx + ww + 6, wy + wh + 6, hz - 1, [0.96, 0.96, 0.94]);
+  const win = (wx, wy, ww, wh) => {
+    b.box(wx - 7, wy - 7, hz - 4, wx + ww + 7, wy + wh + 7, hz - 1, [0.96, 0.96, 0.94]);
     b.box(wx, wy, hz - 6, wx + ww, wy + wh, hz - 4, [0.32, 0.44, 0.56]);
-  }
-  b.box(-200, -2, hz - 6, -100, 170, hz - 1, [0.36, 0.5, 0.62]); // back door
-  b.useMaterial(0.85, 0, 0);
-  b.box(-240, -2, hz - 60, -60, 14, hz, [0.7, 0.68, 0.64]); // step
+    b.box(wx + ww / 2 - 3, wy, hz - 7, wx + ww / 2 + 3, wy + wh, hz - 5, [0.96, 0.96, 0.94]); // centre bar
+  };
+  for (const off of [-530, -330, 220, 420]) win(H.x + off, 165, 110, 95);
+  for (const off of [-530, 420]) win(H.x + off, 40, 110, 85);
+  // Front door in the middle: frame, door, knob, porch roof and a step.
+  const dx0 = H.x - 55,
+    dx1 = H.x + 55;
+  b.box(dx0 - 10, -2, hz - 5, dx1 + 10, 215, hz - 1, [0.96, 0.96, 0.94]); // frame
+  b.box(dx0, 12, hz - 8, dx1, 205, hz - 5, [0.72, 0.2, 0.18]); // red door
+  b.box(dx0 + 10, 75, hz - 14, dx0 + 22, 87, hz - 8, [0.95, 0.8, 0.3]); // knob
+  b.useMaterial(0.8, 0, 0);
+  b.box(dx0 - 50, 235, hz - 70, dx1 + 50, 245, hz, [0.5, 0.26, 0.22]); // porch roof
+  for (const px of [dx0 - 44, dx1 + 36])
+    b.box(px, -2, hz - 66, px + 8, 235, hz - 58, [0.96, 0.96, 0.94]); // porch posts
+  b.box(dx0 - 60, -2, hz - 70, dx1 + 60, 12, hz, [0.7, 0.68, 0.64]); // step
 
   // --- Two big trees behind the side fences (round leafy crowns from overlapping cones). ---
   const tree = (x, z, s) => {

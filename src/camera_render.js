@@ -176,6 +176,7 @@ function drawWorld(dt) {
   }
   // Activity beacons, pads and the carried parcel (src/activities.js).
   drawActivityMarkers(vp);
+  drawUpgradeArrow(vp); // floating arrow over the tuning pad (economy.js)
   // Toybox Event gates, rings, beacons and health pips (src/events.js).
   drawEvents(vp);
   // Small on-foot character, built from primitive boxes.

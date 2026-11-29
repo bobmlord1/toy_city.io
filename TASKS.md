@@ -304,6 +304,12 @@ Files: `src/music.js` (new), `assets/music/` (new), `src/audio.js`, `src/events.
 Done when: free-to-use (CC0) upbeat music plays and crossfades between tracks; a tenser track plays during Dr. BadDude's events; music can be turned off on its own (button and N); the engine sits under the other sounds and the effects are evened out; tracks stream rather than decode whole into memory.
 Status: implemented in v0.23.1; master 10 dB quieter in v0.23.2 (owner playtest: music good, balance better, all too loud). Awaiting owner playtest.
 
+### T-053 Playtest fixes from 2026-11-28 (phones, backyard house, tuning pad)
+Assigned to: Claude. Owner asked 2026-11-28 (owner and a new playtester on an iPhone 16e).
+Files: `index.html`, `src/start_screen.js`, `src/feedback.js`, `src/backyard.js`, `src/world_config.js`, `src/world_city.js`, `src/economy.js`, `src/shadows.js`, `src/camera_render.js`, `tools/smoke_test.js`, docs.
+Done when: on phones the start card does not hide the vehicle; the cash total is never cut off; the house has padded windows and a front door and stands in front of the fence; the tuning ramp clears the sidewalk and a floating arrow marks the pad.
+Status: implemented in v0.28.1; awaiting owner playtest.
+
 ## Unnumbered backlog
 
 - Renderer: `draw()` rebinds buffers and attribute pointers on every call (about 177 calls a frame), and the matrix helpers allocate a new array per call. Skip rebinding when consecutive draws share a mesh, or use vertex array objects. Needs a real browser to check, so only worth doing if a phone shows frame-rate problems.
