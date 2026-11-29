@@ -644,3 +644,22 @@ function validateActivityDefs() {
 
 // First board of the session.
 drawActivityBoard(null);
+
+// T-061: the big toy trees must not stand on an activity spot (pickups, drop-offs, smash targets,
+// stunt run-ups): clear any tree whose canopy comes within ACTIVITY_TREE_CLEARANCE of one.
+const ACTIVITY_TREE_CLEARANCE = 4;
+{
+  const spots = [];
+  const walk = (o) => {
+    if (!o || typeof o !== "object") return;
+    if (Number.isFinite(o.x) && Number.isFinite(o.z)) spots.push(o);
+    for (const k in o) walk(o[k]);
+  };
+  activityDefs.forEach(walk);
+  for (const def of activityDefs)
+    if (def.type === "smash") {
+      const s = activityStart(def);
+      for (const t of def.targets || []) spots.push({ x: s.x + t.dx, z: s.z + t.dz });
+    }
+  if (clearTreesNear(spots, ACTIVITY_TREE_CLEARANCE)) rebuildStaticShadows();
+}

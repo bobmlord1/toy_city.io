@@ -359,6 +359,12 @@ Files: `src/renderer.js`, `src/shadows.js`, `src/vehicles.js`, `src/main.js`, `i
 Done when: fewer WebGL calls per frame with an identical picture; no wasted frames on high refresh screens.
 Status: implemented in v0.32.1; awaiting owner check on a device.
 
+### T-061 Smashable street lamps; bigger, solid trees
+Assigned to: Claude. Owner asked 2026-11-29 after playtesting.
+Files: `src/world_city.js`, `src/collisions.js`, `src/physics.js`, `src/shadows.js`, `src/renderer.js`, `src/map_grid.js`, `src/vehicles.js`, `src/camera_render.js`, `src/activities.js`, `src/events.js`, `index.html`, `tools/smoke_test.js`, docs.
+Done when: lamps break when driven into (no physics, low payout); trees about 3x to 4x taller with solid trunks, kept clear of roads, sidewalks and activity spots.
+Status: implemented in v0.33.0; awaiting owner playtest.
+
 ## Unnumbered backlog
 
 - Renderer, optional follow-up to T-060: the matrix helpers (`matMul`, `modelMatrix`) still allocate a small array per call (several hundred a frame). Only worth it if a device shows garbage-collection stutter.

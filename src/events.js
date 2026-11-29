@@ -95,7 +95,7 @@ function eventLawnSiteClear(x, z) {
   if (!propSpotAllowed(x, z) || isNearAnyRamp(x, z, EVENT_LAWN_CLEARANCE)) return false;
   // Shared map grid (map_grid.js): street corridors, buildings and rocks, starting props.
   if (mapBlocked(x, z, 0, 0, { street: 10 })) return false;
-  if (mapNear(x, z, ["building", "rock"], EVENT_LAWN_CLEARANCE)) return false;
+  if (mapNear(x, z, ["building", "rock", "tree"], EVENT_LAWN_CLEARANCE)) return false;
   if (mapNear(x, z, ["prop"], EVENT_LAWN_CLEARANCE + 2)) return false;
   for (const def of activityDefs) {
     const s = activityStart(def);

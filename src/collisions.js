@@ -121,6 +121,58 @@ function damageProp(p, impact, rammer) {
   }
   return false;
 }
+// ---------------------------------------------------------------------------
+// T-061: smashable street lamps. Unlike props they have no physics: a lamp stands still and
+// does not push back. When the player's vehicle (or its trailer) drives into one faster than
+// LAMP_SMASH_MIN_SPEED it snaps off at the foot, throws a few pieces and pays a small reward.
+// Broken lamps stay broken for the session, like smashed props.
+// ---------------------------------------------------------------------------
+const LAMP_SMASH_CASH = 5;
+const LAMP_SMASH_MIN_SPEED = 1.5; // m/s; slower than this and the car just rolls past the pole
+const LAMP_POLE_RADIUS = 0.2;
+function footprintTouchesLamp(body, l) {
+  const dx = l.x - body.x,
+    dz = l.z - body.z,
+    s = Math.sin(body.yaw),
+    c = Math.cos(body.yaw);
+  const along = dx * s + dz * c,
+    across = dx * c - dz * s;
+  return Math.abs(along) < body.length / 2 + LAMP_POLE_RADIUS && Math.abs(across) < body.width / 2 + LAMP_POLE_RADIUS;
+}
+function smashLamp(l, v) {
+  l.broken = true;
+  l.shadow.hidden = true;
+  const speed = Math.hypot(v.vx, v.vz);
+  const piece = { x: l.x, y: ROAD_TOP_Y + 1.2, z: l.z, vx: v.vx * 0.45, vz: v.vz * 0.45 };
+  spawnPropDebris(piece, "lamp", speed);
+  spawnPropDebris({ ...piece, x: l.x + l.dx * (LAMP_REACH - 0.4), y: ROAD_TOP_Y + LAMP_HEIGHT - 0.8, z: l.z + l.dz * (LAMP_REACH - 0.4) }, "lampHead", 0);
+  sfxVaried("smash", 0.55);
+  cash += LAMP_SMASH_CASH;
+  updateCashUI();
+  sfx("coin", 0.5);
+  cashBump();
+  rewardPop(LAMP_SMASH_CASH, "LAMP");
+}
+function updateLampSmashes() {
+  if (onFoot || !controlled) return;
+  const v = controlled;
+  if (Math.hypot(v.vx, v.vz) < LAMP_SMASH_MIN_SPEED) return;
+  const bodies = v.trailer ? [v, v.trailer] : [v];
+  let changed = false;
+  for (const body of bodies)
+    mapEachNear(body.x, body.z, body.length / 2, body.length / 2, 1, (item) => {
+      const l = item.ref;
+      if (item.kind !== "lamp" || !l || l.broken || !footprintTouchesLamp(body, l)) return false;
+      smashLamp(l, v);
+      changed = true;
+      return false;
+    });
+  if (changed) {
+    disposeMesh(lampMesh);
+    lampMesh = buildLampMesh();
+    rebuildStaticShadows();
+  }
+}
 function registerPropImpact(p, rammer, impact, isTrailer = false) {
   if (!p || p.broken || !rammer) return false;
   // Record every overlapping frame, including soft contact. Otherwise a slow frame

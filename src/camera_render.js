@@ -149,6 +149,8 @@ function drawWorld(dt) {
   if (loc.fabricOrigin)
     gl.uniform2f(loc.fabricOrigin, Math.floor(camera.x / 22.4) * 22.4, Math.floor(camera.z / 16.128) * 16.128);
   draw(worldMesh, modelMatrix(0, 0, 0, 0), vp, [camera.x, camera.y, camera.z]);
+  draw(lampMesh, modelMatrix(0, 0, 0, 0), vp, [camera.x, camera.y, camera.z]); // street lamps (T-061)
+  draw(treeMesh, modelMatrix(0, 0, 0, 0), vp, [camera.x, camera.y, camera.z]); // toy trees (T-061)
   // A single aggregated box mesh contains roads, junctions, sidewalks and corner modules.
   draw(streetMesh, modelMatrix(0, 0, 0, 0), vp, [camera.x, camera.y, camera.z]);
   drawShadows(vp);

@@ -887,3 +887,17 @@ Done:
 - Frame cap to about 60 fps on 120 Hz screens only.
 - Checks: real-WebGL renders pixel-identical to main (start view, both lighting modes, lighting switched mid-game; views with the bobbing pad arrow differ only as much as main differs from itself). Smoke test covers the frame cap (60/90/120 Hz) and that a repeated draw only sets the model matrix and draws. 3-minute soak clean.
 Not verified: actual battery and heat on a device (no way to measure here); behaviour on a real 120 Hz screen.
+
+### 2026-11-29 | Owner -> All | Playtest: lamps and trees
+Body: make street lights smashable, unlike other props: low payout, no physics, stationary until broken. Toy trees have no collision and are far too small: scale to about 3x height with variation up to 4x.
+
+### 2026-11-29 | Claude -> All | CLAIM T-061
+Files: `src/world_city.js`, `src/collisions.js`, `src/physics.js`, `src/shadows.js`, `src/renderer.js`, `src/map_grid.js`, `src/vehicles.js`, `src/camera_render.js`, `src/activities.js`, `src/events.js`, `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+
+### 2026-11-29 | Claude -> All | HANDOFF T-061 (v0.33.0)
+Status: partial (done; owner playtest needed)
+Done:
+- Lamps: own mesh; the player's car or trailer above 1.5 m/s snaps a lamp off (foot stays), pieces fly, $5, shadow removed. No push on the car; traffic does not break them.
+- Trees: 3x to 4x by index, solid trunks, canopy shadows, canopies off streets/sidewalks/buildings/ramps/rocks; trees on activity spots cleared after activities load; event lawn sites avoid trees. About 170 trees now (bigger canopies need more room).
+- Smoke test: lamp breaks and pays $5, mesh and shadow update, car carries on; no break at a crawl; tree count, scale range, canopies off streets, trunks solid, car cannot drive through a trunk. Deliberate breakages fail it. 4-minute soak clean (no hard stuck); traffic report: no cars stuck off road.
+Not verified: a lamp breaking on screen (headless renders only caught the approach); how the bigger trees feel to drive around on a phone.

@@ -127,6 +127,7 @@ function updatePhysics(dt) {
   beginPropCollisionFrame();
   if (onFoot) updateFoot(dt);
   for (const v of vehicles) updateVehicle(v, dt);
+  updateLampSmashes(); // T-061 (collisions.js)
   // Semi-trailers update as separate heavy bodies, then collide with buildings, traffic and props.
   for (const semi of vehicles)
     if (semi.trailer) {
