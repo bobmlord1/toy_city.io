@@ -21,7 +21,7 @@ if (!gl) {
 const $ = (id) => document.getElementById(id);
 let started = false;
 let engineReady = false;
-function showFatalError(title, detail) {
+function showFatalError(title, detail, advice = null, offerReload = false) {
   started = false;
   const cover = $("startcover");
   const card = $("startcard");
@@ -31,12 +31,31 @@ function showFatalError(title, detail) {
   heading.textContent = title;
   const message = document.createElement("p");
   message.textContent = detail || "The browser could not initialize the 3D game.";
-  const advice = document.createElement("p");
-  advice.className = "small";
-  advice.textContent =
+  const adviceEl = document.createElement("p");
+  adviceEl.className = "small";
+  adviceEl.textContent =
+    advice ||
     "Try a current desktop browser with hardware acceleration and WebGL enabled. Reload this file after changing browser settings.";
-  card.append(heading, message, advice);
+  card.append(heading, message, adviceEl);
+  if (offerReload) {
+    const button = document.createElement("button");
+    button.id = "reloadbtn";
+    button.textContent = "Reload";
+    button.addEventListener("click", () => location.reload());
+    card.append(button);
+  }
 }
+// T-062: older phones can drop the 3D graphics when short of memory (WebGL "context lost"). The
+// picture would just freeze, so say what happened and offer a one-tap reload instead.
+canvas.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  showFatalError(
+    "Toy City needs a quick restart",
+    "The phone paused the 3D graphics. This can happen on older phones when lots of apps are open.",
+    "Tap Reload to jump back in. Closing other apps or Safari tabs can help.",
+    true,
+  );
+});
 window.addEventListener("error", (event) => {
   showFatalError(
     "The game could not start",

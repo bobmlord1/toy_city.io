@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#152a34">
-<title>Toy City · v1.0.0</title>
+<title>Toy City · v1.0.1</title>
 <style>
   :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
   * { box-sizing: border-box; }
   html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#8bb7c8; }
+  /* T-062: iOS Safari ignores user-scalable=no. Without this, a double tap or two-thumb pinch on the
+     HUD zooms the whole page: the dashboard runs off the screen, the touch controls slide out of
+     view and the car seems frozen. manipulation turns off double-tap zoom; the pinch is blocked
+     in input.js. Long-press text selection and the callout menu are turned off too. */
+  html, body { touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
   #game { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
   #vignette { position:fixed; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(7,23,31,.28),transparent 28%,transparent 75%,rgba(7,23,31,.2)); }
   #topbar { position:fixed; left:14px; top:12px; display:flex; align-items:flex-start; flex-wrap:wrap; gap:10px; max-width:calc(100vw - 178px); pointer-events:none; }
@@ -75,7 +80,7 @@
   #pickDots span { width:8px; height:8px; border-radius:50%; background:#F4F1E840; }
   #pickDots span.on { background:#F4CF59; }
   .startRow { display:flex; gap:10px; justify-content:center; align-items:stretch; margin-top:10px; flex-wrap:wrap; }
-  #startbtn { min-height:48px; border:3px solid #F4F1E8; border-radius:14px; padding:10px 26px; color:#152A34; background:#F4CF59; font:950 16px system-ui; letter-spacing:.08em; cursor:pointer; box-shadow:0 5px 0 #0006; }
+  #startbtn, #reloadbtn { min-height:48px; border:3px solid #F4F1E8; border-radius:14px; padding:10px 26px; color:#152A34; background:#F4CF59; font:950 16px system-ui; letter-spacing:.08em; cursor:pointer; box-shadow:0 5px 0 #0006; }
   #startbtn:active { transform:translateY(2px); box-shadow:0 3px 0 #0006; }
   #startbtn:disabled { opacity:.7; cursor:default; }
   /* Phones (owner playtest on an iPhone 16e: the card hid the vehicle). Landscape phones get a

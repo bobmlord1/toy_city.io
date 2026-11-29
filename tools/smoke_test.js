@@ -2039,6 +2039,29 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   step(10);
 }
 
+// ---- T-062: iPhone Safari zoom and lost graphics ----
+{
+  const css = read("index.html");
+  if (!/html, body \{ touch-action:manipulation;[^}]*-webkit-touch-callout:none/.test(css)) failures.push("iOS: html/body must turn off double-tap zoom and the long-press callout");
+  // Pinch is blocked at normal zoom, but allowed when already zoomed in so it can be undone.
+  const pinch = get(`(() => {
+    const ev = (t) => { const e = new Event(t, { cancelable: true }); document.dispatchEvent(e); return e.defaultPrevented; };
+    const vv = Object.getOwnPropertyDescriptor(window, "visualViewport");
+    Object.defineProperty(window, "visualViewport", { value: { scale: 1 }, configurable: true });
+    const atOne = ev("gesturestart");
+    Object.defineProperty(window, "visualViewport", { value: { scale: 1.6 }, configurable: true });
+    const zoomed = ev("gesturestart");
+    if (vv) Object.defineProperty(window, "visualViewport", vv); else delete window.visualViewport;
+    return { atOne, zoomed };
+  })()`);
+  if (!pinch.atOne || pinch.zoomed) failures.push("iOS: pinch zoom should be blocked at 1x and allowed when zoomed " + JSON.stringify(pinch));
+  // A lost WebGL context shows a restart card with a Reload button instead of a frozen picture.
+  const lost = get(`(() => { const startedBefore = started; const e = new Event("webglcontextlost", { cancelable: true });
+    canvas.dispatchEvent(e); const r = { prevented: e.defaultPrevented, cover: $("startcover").style.display, reload: !!$("reloadbtn"), started };
+    return r; })()`);
+  if (!lost.prevented || lost.cover !== "flex" || !lost.reload || lost.started) failures.push("iOS: lost graphics should show the restart card " + JSON.stringify(lost));
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

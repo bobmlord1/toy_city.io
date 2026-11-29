@@ -28,6 +28,17 @@ function activateBoost() {
   say("TURBO!", 700);
 }
 
+// T-062: block Safari's pinch-to-zoom (it ignores user-scalable=no). If the page is somehow
+// already zoomed in, let the pinch through so it can be zoomed back out.
+for (const type of ["gesturestart", "gesturechange"])
+  document.addEventListener(
+    type,
+    (e) => {
+      if (!window.visualViewport || window.visualViewport.scale <= 1.01) e.preventDefault();
+    },
+    { passive: false },
+  );
+
 function setHudProfile(mode) {
   const media = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
   const isCoarsePointer = !!(media && media.matches);
