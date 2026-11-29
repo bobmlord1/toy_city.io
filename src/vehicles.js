@@ -181,6 +181,9 @@ function vehicle(id, type, name, x, z, yaw, opts = {}) {
     impactMultiplier: 1,
     // T-031: how hard this vehicle's weight hits crates, barrels and creatures (1 = the compact).
     smashWeight: opts.smashWeight || 1,
+    // Chase camera framing: how much farther back and higher than the default (10.5 back, 5.2 up).
+    cameraBack: opts.cameraBack || 1,
+    cameraLift: opts.cameraLift || 1,
     boostTime: 0,
     boostCooldown: 0,
     steerRate: opts.steerRate || 1.8,
@@ -257,6 +260,10 @@ const semiVehicle = vehicle("semi", "semi", "Blue Semi Truck", -12, 16, Math.PI,
   topSpeedMph: 22,
   steerRate: 0.9,
   smashWeight: 2.0,
+  // Owner playtest 2026-11-28: the chase camera sat far too close to the semi. The follow
+  // distance is also measured from the back of the trailer (camera_render.js).
+  cameraBack: 1.1,
+  cameraLift: 1.9,
   brakeDecel: 5.2,
   lateralGrip: 1.85,
   parked: true,

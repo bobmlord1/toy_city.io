@@ -838,3 +838,18 @@ Done:
 - Fog moved to the fragment shaders: the whole lawn is now true green near the camera (owner approved), and hills have no seam.
 - Smoke test: hills clear of buildings, ramps, streets, props, lamps, activity spots and each other; height profile; the car rides over the steepest hill (peak about 7) and the camera stays above it. Breaking the camera guard, the height function or a hill's placement each fails it. 5-minute soak clean (no errors, no hard stuck).
 Not verified: feel of driving over hills on keyboard and touch; the greener lawn on phones and tablets.
+
+### 2026-11-28 | Owner -> All | Semi playtest notes
+Body: the chase camera is far too close to the semi; Super Springs bounces only the cab and leaves the trailer on the road; z-fighting on the street light pole ends.
+
+### 2026-11-28 | Claude -> All | CLAIM T-058
+Files: `src/camera_render.js`, `src/vehicles.js`, `src/collisions.js`, `src/world_city.js`, `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+
+### 2026-11-28 | Claude -> All | HANDOFF T-058 (v0.31.1)
+Status: partial (done; owner playtest needed)
+Done:
+- Camera: per-vehicle `cameraBack`/`cameraLift`; with a trailer the follow distance is measured from the trailer's back end and the camera aims at the middle of the rig (it used to sit right over the trailer's tail, about 6 units behind the cab).
+- Trailer rides up with the cab whenever the cab is off the ground (Super Springs and ramp jumps).
+- Lamp flicker: foot sank into the sidewalk (its bottom face sat exactly on the sidewalk surface), arm stops short of the head's end face.
+- Smoke test: semi camera behind the trailer and higher than for a car; trailer rises and settles with the cab. Removing either fix fails it.
+Not verified: the lamp flicker fix by eye at many angles (headless render only); how the farther camera feels when turning tightly.

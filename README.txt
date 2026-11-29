@@ -1,4 +1,4 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.31.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.31.1
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -190,3 +190,8 @@ Version 0.30.1:
 Version 0.31.0:
 - Pillow hills: ten soft, rounded hills on the lawns around the city, like cushions pushed up under the play mat. Drive up and over them.
 - The grass is now a true bright green near you. It used to have a misty mint tint because the haze was worked out from the far corners of the map.
+
+Version 0.31.1:
+- The semi's camera now sits behind the trailer and higher up, so you can see the whole truck and the road ahead.
+- Super Springs (and ramp jumps) now lift the semi's trailer along with the cab, so the whole rig hops together.
+- Fixed flickering at the bottom and arm end of the street lights.

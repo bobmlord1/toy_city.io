@@ -1894,6 +1894,29 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (!(H.camLow > 0.9)) failures.push("Hills: the camera dipped into the hill (" + H.camLow + ")");
 }
 
+// ---- Semi: chase camera sits farther back; the trailer hops with the cab ----
+{
+  const S = get(`(() => {
+    const saved = controlled, semi = vehicles.find(v => v.id === "semi"), car = vehicles.find(v => v.type !== "semi" && !v.ai);
+    const camDist = (v) => { controlled = v; for (let i = 0; i < 400; i++) updateCamera(1 / 60);
+      const rear = v.trailer ? Math.hypot(camera.x - (v.trailer.x - Math.sin(v.trailer.yaw) * v.trailer.length / 2), camera.z - (v.trailer.z - Math.cos(v.trailer.yaw) * v.trailer.length / 2)) : Math.hypot(camera.x - v.x, camera.z - v.z);
+      return { back: Math.hypot(camera.x - v.x, camera.z - v.z), behindRig: rear, up: camera.y - v.y }; };
+    const c = camDist(car), s = camDist(semi);
+    controlled = saved;
+    // Lift the cab as a hop would and update the trailer.
+    const t = semi.trailer, y0 = semi.y, g0 = semi.grounded;
+    semi.y = driveSurfaceH(semi.x, semi.z) + 0.04 + 1.5; semi.grounded = false;
+    updateSemiTrailer(semi, 1 / 60);
+    const lifted = t.y - (driveSurfaceH(t.x, t.z) + 0.04);
+    semi.y = y0; semi.grounded = g0; updateSemiTrailer(semi, 1 / 60);
+    const settled = t.y - (driveSurfaceH(t.x, t.z) + 0.04);
+    return { c, s, lifted, settled };
+  })()`);
+  if (!(S.s.behindRig > S.c.back && S.s.up > S.c.up * 1.4)) failures.push("Semi camera: should sit behind the trailer's back end and higher than for a car " + JSON.stringify(S));
+  if (Math.abs(S.lifted - 1.5) > 0.01) failures.push("Semi trailer: should rise with the cab on a hop (lifted " + S.lifted + ")");
+  if (Math.abs(S.settled) > 0.01) failures.push("Semi trailer: should come back down with the cab (" + S.settled + ")");
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

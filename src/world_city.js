@@ -343,9 +343,12 @@ function buildStreetLamp(b, px, pz, dx, dz) {
     b.box(Math.min(x0, x1) - Math.abs(dz) * w, y + y0, Math.min(z0, z1) - Math.abs(dx) * w,
       Math.max(x0, x1) + Math.abs(dz) * w, y + y1, Math.max(z0, z1) + Math.abs(dx) * w, color);
   };
-  box(-0.22, 0.22, 0.22, 0, 0.22, [0.2, 0.22, 0.23]); // foot
-  box(-0.12, 0.12, 0.12, 0, LAMP_HEIGHT, [0.22, 0.25, 0.26]); // pole
-  box(-0.05, LAMP_REACH, 0.08, LAMP_HEIGHT - 0.2, LAMP_HEIGHT - 0.02, [0.28, 0.3, 0.3]); // arm
+  // Faces drawn exactly on the sidewalk surface flicker against it (z-fighting; faces are not
+  // culled), so the foot sinks a little into the sidewalk and the pole starts inside the foot.
+  box(-0.22, 0.22, 0.22, -0.06, 0.22, [0.2, 0.22, 0.23]); // foot
+  box(-0.12, 0.12, 0.12, 0.1, LAMP_HEIGHT, [0.22, 0.25, 0.26]); // pole
+  // The arm stops short of the head's far end; matching end faces would flicker (z-fighting).
+  box(-0.05, LAMP_REACH - 0.2, 0.08, LAMP_HEIGHT - 0.2, LAMP_HEIGHT - 0.02, [0.28, 0.3, 0.3]); // arm
   box(LAMP_REACH - 0.75, LAMP_REACH, 0.3, LAMP_HEIGHT - 0.3, LAMP_HEIGHT + 0.05, [0.92, 0.83, 0.52]); // head
 }
 worldB.useMaterial(0.34, 0.72, 6);

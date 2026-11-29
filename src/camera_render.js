@@ -81,8 +81,20 @@ function updateCamera(dt) {
       ? controlled.y
       : driveSurfaceH(controlled.x, controlled.z) + 0.04;
     target = [controlled.x, h + (controlled.type === "semi" ? 2.2 : 1.2), controlled.z];
-    const back = cameraMode === 1 ? 6.5 : cameraMode === 2 ? 14 : 10.5;
-    const lift = cameraMode === 1 ? 3.0 : cameraMode === 2 ? 7.4 : 5.2;
+    let back = (cameraMode === 1 ? 6.5 : cameraMode === 2 ? 14 : 10.5) * (controlled.cameraBack || 1);
+    const lift = (cameraMode === 1 ? 3.0 : cameraMode === 2 ? 7.4 : 5.2) * (controlled.cameraLift || 1);
+    const t = controlled.trailer;
+    if (t) {
+      // Owner playtest 2026-11-28: with a trailer the camera sat right over the trailer's back
+      // end. Measure the follow distance from the back of the trailer instead, and look at the
+      // middle of the whole rig.
+      const tf = vehicleForward({ yaw: t.yaw });
+      const rearX = t.x - tf[0] * t.length * 0.5,
+        rearZ = t.z - tf[1] * t.length * 0.5;
+      back += Math.max(0, (controlled.x - rearX) * f[0] + (controlled.z - rearZ) * f[1]);
+      target[0] = (controlled.x + t.x) / 2;
+      target[2] = (controlled.z + t.z) / 2;
+    }
     desired = [controlled.x - f[0] * back, h + lift, controlled.z - f[1] * back];
   }
   const smooth = 1 - Math.exp(-Math.max(dt, 0.001) * 3.5);
