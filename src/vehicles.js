@@ -179,6 +179,8 @@ function vehicle(id, type, name, x, z, yaw, opts = {}) {
     topSpeedLevel: 0,
     impactLevel: 0,
     impactMultiplier: 1,
+    // T-031: how hard this vehicle's weight hits crates, barrels and creatures (1 = the compact).
+    smashWeight: opts.smashWeight || 1,
     boostTime: 0,
     boostCooldown: 0,
     steerRate: opts.steerRate || 1.8,
@@ -225,30 +227,36 @@ function vehicle(id, type, name, x, z, yaw, opts = {}) {
   vehicles.push(v);
   return v;
 }
+// T-031 handling (measured with tools/handling_report.js; see ARCHITECTURE "Vehicle handling"):
+// the compact is the quick, nimble one; the pickup is the fastest on a straight and hits harder;
+// the semi is slow to start and turn but plows through anything.
 const playerCar = vehicle("starter", "compact", "Mint Compact", 5, 15, 0, {
   width: 1.9,
   length: 4.2,
   mass: 1050,
-  accel: 5.8,
+  accel: 6.4,
   topSpeedMph: 20,
-  steerRate: 2.15,
+  steerRate: 2.3,
 });
 vehicle("pickup", "pickup", "Sage Pickup", 14, 17, -0.18, {
   width: 2,
   length: 5,
   mass: 1750,
   accel: 4.8,
-  topSpeedMph: 20,
+  topSpeedMph: 23,
   steerRate: 1.7,
+  lateralGrip: 3.2,
+  smashWeight: 1.35,
   parked: true,
 });
 const semiVehicle = vehicle("semi", "semi", "Blue Semi Truck", -12, 16, Math.PI, {
   width: 2.5,
   length: 5.0,
   mass: 5600,
-  accel: 2.8,
-  topSpeedMph: 20,
-  steerRate: 0.82,
+  accel: 3.4,
+  topSpeedMph: 22,
+  steerRate: 0.9,
+  smashWeight: 2.0,
   brakeDecel: 5.2,
   lateralGrip: 1.85,
   parked: true,

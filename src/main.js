@@ -24,6 +24,7 @@ function frame(t) {
     updatePhysics(dt);
     updateActivities(dt);
     updateEvents(dt);
+    updateUnstuck(dt);
     updateAudio(dt);
     drawWorld(dt);
     updateUI();

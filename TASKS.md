@@ -117,7 +117,7 @@ Files: environment/rendering files as required, billboard asset(s) (new), `TASKS
 Why: Establish the backyard setting through a small, cohesive set of inexpensive distant and perimeter billboard props rather than a panoramic skybox.
 Done when: a restrained selection of billboard scenery (e.g. fence, house silhouette, oversized garden/yard details, grass or flowers) frames the toy city and reinforces its backyard scale; placements are visually coherent, avoid interfering with driving or camera view, and remain performant on target devices.
 Notes: Skybox generation/integration is dropped for now. Billboards should be simple, low-cost, non-colliding visual accents; do not add playable geometry or introduce an asset pipeline. Prioritize clear horizon composition and a seamless-feeling perimeter.
-Status: implemented in v0.26.0 (Claude, 2026-11-28); awaiting owner review and playtest.
+Status: done. Owner approved the backyard on 2026-11-28; flowers changed to short closed tulips in v0.29.0 (the earlier daisies and dandelions did not read well on phones).
 ### T-052 Start screen polish and vehicle selection
 Assigned to: Claude; project owner playtests.
 Files: startup screen/UI files, vehicle selection/configuration files as required, TASKS.md.
@@ -166,6 +166,7 @@ Files: vehicle handling/configuration files and tests as required, `TASKS.md`.
 Why: Make current vehicles feel distinct through their existing handling, weight, acceleration, traction, braking and impact behavior.
 Done when: owner can identify meaningful handling differences between current vehicles in play; tuning is regression-tested and remains fun/controllable on keyboard and touch.
 Notes: Tune existing vehicles only; no new vehicle fleet in this task.
+Status: implemented in v0.29.0 (Claude, 2026-11-28), measured with tools/handling_report.js; awaiting owner playtest.
 
 ### T-032 Dr. BadDude event presentation
 Assigned to: ChatGPT (design/assets); Claude (integration), with owner approval.
@@ -189,7 +190,7 @@ Files: sound assets (new), audio/gameplay/UI files as required, `TASKS.md`.
 Why: Add restrained audio feedback to reinforce driving, collisions, prop destruction, rewards, activities, upgrades and Toybox Events.
 Done when: a small cohesive set of sounds is integrated at appropriate moments, volume is conservative, audio can be muted/adjusted, and audio does not interfere with play or performance.
 Notes: Prefer free/licensable or original assets with clear provenance. Do not make sound production a blocker for other polish.
-Status: implemented in v0.23.0 (Claude, owner approved 2026-11-27: free-to-use sounds like the CC0 car models); awaiting owner playtest.
+Status: done. Owner approved after playtest on 2026-11-28.
 
 ### T-035 HUD motion and transition polish
 <text>Priority: P5 — later polish</text>
@@ -268,14 +269,14 @@ Assigned to: Claude. Owner approved 2026-11-26. Event 5 of T-015.
 Files: `src/events.js`, `src/hud.js` (map symbol), `tools/smoke_test.js`, docs.
 Why: the last two T-015 events. Owner: unique treasure-chest model, $1,000 payout; lowered to $500 on 2026-11-27 after playtest (two chests bought 70 mph).
 Done when: a treasure chest appears on open ground with one-hit health; smashing it pays $500 once with no ordinary prop cash; it has its own map symbol; it joins the equal-weight pool and vanishes cleanly on its timer.
-Status: code complete in v0.22.1 (headless), waiting on owner playtest.
+Status: done. Playtested and approved by the owner on 2026-11-28.
 
 ### T-047 Toybox Event: Rival
 Assigned to: Claude. Owner approved 2026-11-26. Event 4 of T-015.
 Files: `src/events.js`, `src/collisions.js` (one hook), `src/hud.js` (map symbol), `tools/smoke_test.js`, docs.
 Why: the last two T-015 events.
 Done when: one traffic car becomes a marked rival; wrecking into it enough times before the timer runs out pays once; it reuses normal vehicle collisions; on timeout it quietly becomes ordinary traffic again.
-Status: code complete in v0.22.0 (headless), waiting on owner playtest.
+Status: tentatively done (owner, 2026-11-28): code complete and smoke-tested, but no full playtest yet. Reopen if a playtest finds problems.
 
 ### T-048 More physics props across the city
 Assigned to: Claude. Owner approved 2026-11-26.
@@ -289,20 +290,20 @@ Assigned to: Claude. Owner approved 2026-11-26.
 Files: `tools/economy_report.js` (new), docs.
 Why: the T-044 rebalance needs more thorough testing; the soak test showed crashing earning about as much as activities.
 Done when: a headless tool reports earnings per minute by source for several play styles, time to afford each upgrade, and checks for exploits; findings are logged for the owner and ChatGPT. Balance numbers are not changed in this task (T-044 is ChatGPT's).
-Status: tool and findings in v0.22.0.
+Status: done. Tool and findings in v0.22.0; the wall-ramming fix (T-050) is approved.
 
 ### T-050 Crash bonus cooldown per surface
 Assigned to: Claude. Owner approved 2026-11-27 (the owner asked for a short cooldown; T-044 is ChatGPT's, this is one rule added on top of it).
 Files: `src/economy.js`, `tools/smoke_test.js`, docs.
 Why: T-049 found ramming the same wall pays about $738 a minute, roughly three times activities.
 Done when: the same surface (one building, one vehicle pair) pays a crash bonus at most once per short cooldown; crash sounds and other rewards are unaffected; the economy report shows the new wall rate.
-Status: implemented in v0.23.0 (8 s cooldown; wall ramming $738/min to $189/min headless); awaiting owner playtest.
+Status: done. Owner approved after playtest on 2026-11-28.
 
 ### T-051 Background music and sound mix
 Assigned to: Claude. Owner asked 2026-11-27 after playtesting v0.23.0 ("the sounds highlight the lack of music"; "the engine noise is much louder than just about everything else").
 Files: `src/music.js` (new), `assets/music/` (new), `src/audio.js`, `src/events.js`, `index.html`, `tools/smoke_test.js`, `ASSET_CREDITS.txt`, docs.
 Done when: free-to-use (CC0) upbeat music plays and crossfades between tracks; a tenser track plays during Dr. BadDude's events; music can be turned off on its own (button and N); the engine sits under the other sounds and the effects are evened out; tracks stream rather than decode whole into memory.
-Status: implemented in v0.23.1; master 10 dB quieter in v0.23.2 (owner playtest: music good, balance better, all too loud). Awaiting owner playtest.
+Status: done. Owner approved after playtest on 2026-11-28 (music good, mix good after the 10 dB cut).
 
 ### T-053 Playtest fixes from 2026-11-28 (phones, backyard house, tuning pad)
 Assigned to: Claude. Owner asked 2026-11-28 (owner and a new playtester on an iPhone 16e).
@@ -310,7 +311,16 @@ Files: `index.html`, `src/start_screen.js`, `src/feedback.js`, `src/backyard.js`
 Done when: on phones the start card does not hide the vehicle; the cash total is never cut off; the house has padded windows and a front door and stands in front of the fence; the tuning ramp clears the sidewalk and a floating arrow marks the pad.
 Status: implemented in v0.28.1; awaiting owner playtest.
 
+### T-054 Get-unstuck button
+Assigned to: Claude. Owner asked 2026-11-28.
+Files: `src/unstuck.js` (new), `index.html`, `src/main.js`, `src/input.js`, `tools/smoke_test.js`, docs.
+Why: a young driver can wedge the car against buildings or props with no quick way out.
+Done when: a button appears only after the car has not moved for several seconds while the player tries to drive; pressing it (or R) puts the car back on the nearest clear road, facing along it; it never shows during normal driving.
+Status: implemented in v0.29.0; awaiting owner playtest.
+
 ## Unnumbered backlog
+
+- Discussion, not a task (owner note 2026-11-28): how quickly upgrades max out has the owner thinking about some kind of run-based gameplay. Talk it through before any design or code.
 
 - Renderer: `draw()` rebinds buffers and attribute pointers on every call (about 177 calls a frame), and the matrix helpers allocate a new array per call. Skip rebinding when consecutive draws share a mesh, or use vertex array objects. Needs a real browser to check, so only worth doing if a phone shows frame-rate problems.
 - Optional traffic experiment: raising the AI steering cap from 1.55 to 2.6 rad/s halved moderate lawn excursions in simulation (39 to 21 in 10 minutes) but left severe ones unchanged. It makes turns tighter, which is a visual call for the owner.
@@ -322,8 +332,7 @@ Status: implemented in v0.28.1; awaiting owner playtest.
 - Reapply the accepted toy-playset visual direction after the refactor, using the existing WebGL renderer and procedural geometry/material system. See the prior visual-development brief in the project conversation; do not introduce Blender or a new rendering engine.
 - Consider cosmetic rewards (vehicle colors, stickers, city decorations) after the cash/activity loop is balanced.
 - Treat the flying/hover car as a late-game capstone, not part of the first objective milestone.
-- Sound: engine hum, crash pops, goal jingle. Keep volume low by default.
-- Optional driving assist and an easy un-stick action.
+- Optional driving assist. (The un-stick action is T-054.)
 - Replace stale README launch instructions (mentions scripts that are not in the repo).
 - Remove or clearly archive the unused root `game.js` after confirming it is no longer a supported entry point; avoid two apparent sources of truth.
 - Optional: convert `src/` to ES modules only if the shared global scope becomes a real problem.
@@ -351,5 +360,5 @@ Assigned to: ChatGPT (direct implementation); project owner playtests.
 Files: `src/economy.js`, `src/activities.js`, `src/events.js`, `TASKS.md`.
 Why: Upgrade prices outpaced flat activity and event rewards, making higher-tier progression increasingly slow.
 Done when: upgrade prices use a gentle geometric curve; session-wide paid upgrade milestones scale activity and City Under Attack cash rewards; activity base payouts and event rewards are tuned; crash bonus caps are reduced; prop destruction reward and exploit protections remain unchanged.
-Status: implemented on main; awaiting owner playtest. 2026-11-26.
+Status: done. Owner approved after playtest on 2026-11-28 ("everything goes at a good clip").
 Notes: Free Reward Ring upgrades do not count as paid progression milestones. Session multiplier tiers: 1.00x (0-2), 1.35x (3-5), 1.70x (6-8), 2.10x (9-11), 2.50x (12+). Crash bonuses are not scaled.

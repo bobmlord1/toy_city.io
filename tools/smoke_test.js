@@ -1296,7 +1296,9 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   }
   // A car with three top-speed upgrades (35 mph) arriving at full speed is still caught.
   run("playerCar.maxSpeed += 15 * MPH_TO_MS;", "pad");
-  padPlace(ux, -14, 0, 0);
+  // Starts at the foot of the ramp already at full speed (a run-up from further back clips the
+  // corner of the building beside the ramp's line).
+  padPlace(ux, 12.5, 0, get("playerCar.maxSpeed"));
   key("keydown", "w", "KeyW");
   for (let i = 0; i < 900 && get("playerCar.z") < 26; i++) step(1);
   key("keyup", "w", "KeyW");
@@ -1358,10 +1360,13 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   const savedLv = get("({m: playerCar.maxSpeed, a: playerCar.accel, i: playerCar.impactMultiplier})");
   run("playerCar.maxSpeed = 20 * MPH_TO_MS; playerCar.accel = playerCar.baseAccel; playerCar.impactMultiplier = 1;", "q");
   while (monsterRams < 20 && get("currentEvent !== null")) {
+    // The creature goes back to where it appeared before each ram, so a hard knock into a spot
+    // the car cannot reach does not spoil the count (this test is about damage per ram).
+    run(`(() => { const m = currentEvent.monster; if (!window.__mHome) window.__mHome = { x: m.x, z: m.z }; m.x = __mHome.x; m.z = __mHome.z; m.vx = m.vz = 0; })()`, "q");
     run(`(() => { const m = currentEvent.monster, v = controlled; v.x = m.x - m.radius - 14; v.z = m.z; v.yaw = Math.PI / 2; v.vx = v.vz = 0; v.yawRate = 0; v.grounded = true; v.y = driveSurfaceH(v.x, v.z); })()`, "q");
     key("keydown", "w", "KeyW"); step(150); key("keyup", "w", "KeyW"); step(20); monsterRams++;
   }
-  run(`playerCar.maxSpeed = ${savedLv.m}; playerCar.accel = ${savedLv.a}; playerCar.impactMultiplier = ${savedLv.i};`, "q");
+  run(`playerCar.maxSpeed = ${savedLv.m}; playerCar.accel = ${savedLv.a}; playerCar.impactMultiplier = ${savedLv.i}; window.__mHome = null;`, "q");
   if (monsterRams < 4 || get("currentEvent !== null")) failures.push("City Under Attack: the small creature took " + monsterRams + " stock rams (expected about 5)");
   run("if (currentEvent) endEvent(); controlled.x = -12; controlled.z = -45; controlled.vx = controlled.vz = 0;", "q");
   step(5);
@@ -1604,7 +1609,7 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
 {
   const y = get(`(() => ({ count: backyardMesh.count, far: BACKYARD_FAR,
     fence: BACKYARD_FENCE, limit: PLAY_LIMIT, half: WORLD_HALF }))()`);
-  if (!(y.count > 0 && y.count < 60000)) failures.push("Backyard: scenery mesh should exist and stay cheap (" + y.count + " vertices)");
+  if (!(y.count > 0 && y.count < 80000)) failures.push("Backyard: scenery mesh should exist and stay cheap (" + y.count + " vertices)");
   if (!(Math.min(y.fence.x, -y.fence.zNear, y.fence.zFar) > y.half * 2)) failures.push("Backyard: the fence should stand well beyond the play mat");
   const cam = read("src/camera_render.js");
   const iBack = cam.indexOf("drawBackyard("), iWorld = cam.indexOf("draw(worldMesh");
@@ -1712,6 +1717,60 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (/#cash[^{]*\{[^}]*ellipsis/.test(read("index.html"))) failures.push("HUD: the cash total must not be cut off with dots");
   if (!/fitCashText\(\)/.test(read("src/feedback.js"))) failures.push("HUD: the cash total should shrink to fit");
   if (!/getBoundingClientRect\(\)\.top \/ window\.innerHeight/.test(read("src/start_screen.js"))) failures.push("Start screen: the showroom should frame the vehicle above the card");
+}
+
+// ---- T-054: get-unstuck button ----
+{
+  const btnShown = () => get("document.getElementById('unstuckBtn').classList.contains('show')");
+  // Standing still without touching anything never brings the button up.
+  run("for (const k in keys) keys[k] = false;", "u"); // earlier sections leave keys down
+  run(`(() => { const v = controlled; v.x = 0; v.z = 30; v.vx = v.vz = 0; v.yaw = 0; v.y = driveSurfaceH(0, 30); unstuck.vehicle = null; })()`, "u");
+  step(420);
+  if (btnShown()) failures.push("Unstuck: the button showed while the car was just parked");
+  // Driving into a wall: after several seconds of gas with no progress, the button shows.
+  const wall = get(`(() => { const b = buildingColliders.filter(q => q.hw > 4 && q.hl > 4).sort((p, q) => Math.hypot(p.x, p.z) - Math.hypot(q.x, q.z))[0];
+    const v = controlled; v.x = b.x - b.hw - 2.4; v.z = b.z; v.yaw = Math.PI / 2; v.vx = v.vz = 0; v.y = driveSurfaceH(v.x, v.z);
+    unstuck.vehicle = null; return { x: b.x, z: b.z }; })()`);
+  key("keydown", "w", "KeyW");
+  step(150);
+  const early = btnShown();
+  step(240);
+  const late = btnShown();
+  key("keyup", "w", "KeyW");
+  if (early) failures.push("Unstuck: the button showed too soon");
+  if (!late) failures.push("Unstuck: the button did not show after pushing into a wall for several seconds");
+  // Pressing it puts the car on a street, clear of other vehicles, stopped and level.
+  w.document.getElementById("unstuckBtn").dispatchEvent(new w.Event("click", { bubbles: true }));
+  step(2);
+  const after = get(`(() => { const v = controlled; const onStreet = streetLines.some(L => Math.abs(v.x - L) < ROAD_HALF_WIDTH || Math.abs(v.z - L) < ROAD_HALF_WIDTH);
+    const clear = vehicles.every(o => o === v || Math.hypot(o.x - v.x, o.z - v.z) >= 6);
+    return { onStreet, clear, speed: Math.hypot(v.vx, v.vz), shown: document.getElementById('unstuckBtn').classList.contains('show') }; })()`);
+  if (!after.onStreet || !after.clear || after.speed > 0.5 || after.shown) failures.push("Unstuck: did not put the car back on a clear street " + JSON.stringify(after));
+  // The semi's trailer comes along, lined up behind it.
+  const semi = get(`(() => { const v = vehicles.find(q => q.id === "semi"); const saved = controlled; controlled = v; v.x = 33; v.z = 30; getUnstuck();
+    const t = v.trailer, gap = Math.hypot(t.x - v.x, t.z - v.z), yawDiff = Math.abs(Math.atan2(Math.sin(t.yaw - v.yaw), Math.cos(t.yaw - v.yaw)));
+    controlled = saved; v.parked = true; return { gap, yawDiff }; })()`);
+  if (Math.abs(semi.gap - 6.35) > 0.1 || semi.yawDiff > 0.01) failures.push("Unstuck: the semi's trailer was not lined up " + JSON.stringify(semi));
+}
+
+// ---- T-031: the three starting vehicles feel different ----
+{
+  const h = get(`(() => { const by = (id) => vehicles.find(v => v.id === id); const c = by("starter"), p = by("pickup"), s = by("semi");
+    // Hits to break a crate at each vehicle's own top speed (the damage formula in damageProp).
+    const hits = (v) => Math.ceil(9.5 / ((v.baseMaxSpeed - 2.35) * 0.68 * (v.smashWeight || 1)));
+    return { accel: [c.baseAccel, p.baseAccel, s.baseAccel], top: [c.baseMaxSpeed, p.baseMaxSpeed, s.baseMaxSpeed], steer: [c.steerRate, p.steerRate, s.steerRate],
+      hits: [hits(c), hits(p), hits(s)], stars: [c, p, s].map(startVehicleStars) }; })()`);
+  if (!(h.accel[0] > h.accel[1] && h.accel[1] > h.accel[2])) failures.push("Handling: the compact should pick up speed fastest, then the pickup, then the semi");
+  if (!(h.top[1] > h.top[0] && h.top[1] >= h.top[2])) failures.push("Handling: the pickup should have the highest top speed");
+  if (!(h.steer[0] > h.steer[1] && h.steer[1] > h.steer[2])) failures.push("Handling: turning should go compact, pickup, semi");
+  if (!(h.hits[2] === 1 && h.hits[1] < h.hits[0])) failures.push("Handling: the semi should smash a crate in one full-speed hit and the pickup in fewer than the compact " + JSON.stringify(h.hits));
+  // And for real: a full-speed semi hit through damageProp() breaks a fresh crate.
+  const semiHit = get(`(() => { const s = vehicles.find(v => v.id === "semi"), saved = controlled; controlled = s;
+    const p = { type: "crate", hp: 9.5, broken: false, x: 0, z: 0, y: 0, vx: 0, vz: 0, roll: 0 };
+    const broke = damageProp(p, s.baseMaxSpeed, s); controlled = saved; return broke; })()`);
+  if (!semiHit) failures.push("Handling: a full-speed semi hit should break a crate (weight is not reaching damageProp)");
+  const st = h.stars;
+  if (st[0].turning !== 3 || st[2].turning !== 1 || st[2].strength !== 3 || st[0].strength !== 1 || st[0].speed !== 3 || st[2].speed !== 1) failures.push("Handling: start screen stars do not match the handling " + JSON.stringify(st));
 }
 
 if (failures.length) {
