@@ -133,6 +133,7 @@ Files: gameplay feedback/HUD files as required, `tools/smoke_test.js`, `TASKS.md
 Why: Make the existing activities, smashing, deliveries, jumps, upgrades, cash and event outcomes immediately understandable and satisfying.
 Done when: critical gameplay actions provide consistent, legible feedback (visual/audio only where existing systems support it), rewards are clearly communicated, and feedback does not obscure driving or stack confusingly across activities/events.
 Notes: Polish existing feedback; do not add new progression or gameplay systems.
+Status: implemented in v0.28.0 (Claude, 2026-11-28): audit found small rewards and big moments sharing one message line (big ones got covered within a fraction of a second), activity and event messages showing the base payout instead of the scaled one, and no visible link between rewards and the cash counter. Awaiting owner playtest.
 
 ### T-028 Traffic behavior polish
 Assigned to: Claude; project owner playtests.

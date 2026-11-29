@@ -370,12 +370,12 @@ function completeActivity() {
   const act = currentActivity;
   if (!act) return;
   currentActivity = null; // cleared first, so a payout can never happen twice
-  awardCash(act.def.payout);
+  const paid = awardCash(act.def.payout, act.def.type.toUpperCase());
   completedActivities++;
   const f = activityTypes[act.def.type].finish(act);
   spawnConfetti(f.x, f.z, 44);
   sfx("activity_done");
-  say(f.text + "  +$" + act.def.payout, 2600);
+  sayBig(f.text + "  +$" + paid.toLocaleString("en-US"), 2600);
   activityReadyAt = activityClock + ACTIVITY_RESTART_DELAY;
   drawActivityBoard(act.def.id);
 }

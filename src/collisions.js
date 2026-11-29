@@ -114,7 +114,8 @@ function damageProp(p, impact, rammer) {
       cash += reward;
       updateCashUI();
       sfx("coin", 0.6);
-      say(`SMASHED ${p.type.toUpperCase()}  +$${reward}`, 1150);
+      cashBump();
+      rewardPop(reward, "SMASH");
     }
     return true;
   }
@@ -431,7 +432,8 @@ function awardAirTime(v, seconds) {
   cash += payout;
   updateCashUI();
   sfx("coins_big", 0.7);
-  say(`AIR TIME BONUS  +$${payout} · ${seconds.toFixed(1)}s`, 1700);
+  cashBump();
+  rewardPop(payout, "AIR " + seconds.toFixed(1) + "s");
 }
 function updateVehicleWheelAnimation(v, dt, steerInput = 0) {
   const f = vehicleForward(v),

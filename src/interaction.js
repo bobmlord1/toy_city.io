@@ -5,7 +5,13 @@
 // say(text, ms) is the one way to show a message to the player.
 // =============================================================================
 
+// T-027: while a big moment (sayBig in feedback.js) is showing, ordinary notes wait their turn
+// and are dropped, so "SMASH!" or "Nice landing!" can never cover "DELIVERED! +$300".
 function say(text, duration = 2200) {
+  if (typeof bigMessageShowing === "function" && bigMessageShowing()) return;
+  showMessage(text, duration);
+}
+function showMessage(text, duration) {
   messageEl.textContent = text;
   messageEl.classList.add("show");
   messageUntil = performance.now() + duration;

@@ -32,15 +32,19 @@ function nextUpgradeCost(v, tier = "speed") {
   const growth = UPGRADE_PRICE_GROWTH[tier] || UPGRADE_PRICE_GROWTH.speed;
   return Math.round((base * Math.pow(growth, level)) / 5) * 5;
 }
+// The counter text is rolled up to the new total by updateFeedback() (feedback.js, T-027).
 function updateCashUI() {
-  $("cash").textContent = "$" + Math.floor(cash).toLocaleString("en-US");
+  if (typeof updateFeedback !== "function") $("cash").textContent = "$" + Math.floor(cash).toLocaleString("en-US");
 }
 // Single entry point for cash that does not come from crashes (activities use this).
-function awardCash(amount) {
+// Returns what was actually paid (after the reward multiplier); label goes on the cash chip.
+function awardCash(amount, label = "REWARD") {
   const paid = scaledReward(amount);
   sfx("coins_big", 0.7);
   cash += paid;
   updateCashUI();
+  cashBump();
+  rewardPop(paid, label);
   return paid;
 }
 // T-050: one surface (a building, or a pair of vehicles) pays a crash bonus at most once per
@@ -70,7 +74,8 @@ function registerCrashReward(key, impact) {
   cash += payout;
   updateCashUI();
   sfx("coin", 0.5);
-  say("CRASH BONUS  +$" + payout, 1150);
+  cashBump();
+  rewardPop(payout, "CRASH");
 }
 // One upgrade level for a vehicle. Used by the tuning pad and by the Reward Ring event.
 function applyUpgrade(v, tier) {
@@ -217,18 +222,16 @@ function refreshUpgradePanel() {
 }
 function purchaseTopSpeedUpgrade() {
   if (!atUpgradePad()) {
-    say("Drive onto the gold tuning pad in the flat middle of the ramp.");
+    showMessage("Drive onto the gold tuning pad in the flat middle of the ramp.", 2200);
     return;
   }
   if (Math.hypot(controlled.vx, controlled.vz) > 1.2) {
-    say("Come to a complete stop before tuning.");
+    showMessage("Come to a complete stop before tuning.", 2200);
     return;
   }
   const cost = nextUpgradeCost(controlled, "speed");
   if (cash < cost) {
-    say(
-      "Not enough cash yet. Use the ramps and crash into props, traffic or buildings to earn more.",
-    );
+    showMessage("Not enough cash yet. Use the ramps and crash into props, traffic or buildings to earn more.", 2200);
     return;
   }
   cash -= cost;
@@ -236,24 +239,21 @@ function purchaseTopSpeedUpgrade() {
   paidUpgradeCount++;
   applyUpgrade(controlled, "speed");
   updateCashUI();
-  say(
-    `${controlled.name} upgraded to ${Math.round(controlled.maxSpeed * MPH_PER_MS)} MPH!`,
-    1900,
-  );
+  sayBig(`UPGRADED!  ${controlled.name} top speed ${Math.round(controlled.maxSpeed * MPH_PER_MS)} MPH`, 2200);
   refreshUpgradePanel();
 }
 function purchaseAccelerationUpgrade() {
   if (!atUpgradePad()) {
-    say("Drive onto the gold tuning pad in the flat middle of the ramp.");
+    showMessage("Drive onto the gold tuning pad in the flat middle of the ramp.", 2200);
     return;
   }
   if (Math.hypot(controlled.vx, controlled.vz) > 1.2) {
-    say("Come to a complete stop before tuning.");
+    showMessage("Come to a complete stop before tuning.", 2200);
     return;
   }
   const cost = nextUpgradeCost(controlled, "acceleration");
   if (cash < cost) {
-    say("Not enough cash yet. Try the stunt ramps for airtime bonuses.");
+    showMessage("Not enough cash yet. Try the stunt ramps for airtime bonuses.", 2200);
     return;
   }
   cash -= cost;
@@ -261,23 +261,23 @@ function purchaseAccelerationUpgrade() {
   paidUpgradeCount++;
   applyUpgrade(controlled, "acceleration");
   updateCashUI();
-  say(`${controlled.name} acceleration upgraded by 15%!`, 1900);
+  sayBig(`UPGRADED!  ${controlled.name} acceleration +15%`, 2200);
   refreshUpgradePanel();
 }
 $("upgradeButton").addEventListener("click", purchaseTopSpeedUpgrade);
 $("accelerationButton").addEventListener("click", purchaseAccelerationUpgrade);
 function purchaseImpactUpgrade() {
   if (!atUpgradePad()) {
-    say("Drive onto the gold tuning pad in the flat middle of the ramp.");
+    showMessage("Drive onto the gold tuning pad in the flat middle of the ramp.", 2200);
     return;
   }
   if (Math.hypot(controlled.vx, controlled.vz) > 1.2) {
-    say("Come to a complete stop before tuning.");
+    showMessage("Come to a complete stop before tuning.", 2200);
     return;
   }
   const cost = nextUpgradeCost(controlled, "impact");
   if (cash < cost) {
-    say("Not enough cash yet. Smash crates and barrels or earn airtime bonuses.");
+    showMessage("Not enough cash yet. Smash crates and barrels or earn airtime bonuses.", 2200);
     return;
   }
   cash -= cost;
@@ -285,10 +285,7 @@ function purchaseImpactUpgrade() {
   paidUpgradeCount++;
   applyUpgrade(controlled, "impact");
   updateCashUI();
-  say(
-    `${controlled.name} impact power upgraded to ×${controlled.impactMultiplier.toFixed(2)}!`,
-    1900,
-  );
+  sayBig(`UPGRADED!  ${controlled.name} impact power ×${controlled.impactMultiplier.toFixed(2)}`, 2200);
   refreshUpgradePanel();
 }
 $("impactButton").addEventListener("click", purchaseImpactUpgrade);
