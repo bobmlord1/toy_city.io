@@ -278,7 +278,7 @@ Assigned to: Claude. Owner approved 2026-11-26. Event 4 of T-015.
 Files: `src/events.js`, `src/collisions.js` (one hook), `src/hud.js` (map symbol), `tools/smoke_test.js`, docs.
 Why: the last two T-015 events.
 Done when: one traffic car becomes a marked rival; wrecking into it enough times before the timer runs out pays once; it reuses normal vehicle collisions; on timeout it quietly becomes ordinary traffic again.
-Status: tentatively done (owner, 2026-11-28): code complete and smoke-tested, but no full playtest yet. Reopen if a playtest finds problems.
+Status: done. Owner played two Rival events on 2026-11-29 and confirmed it works.
 
 ### T-048 More physics props across the city
 Assigned to: Claude. Owner approved 2026-11-26.
@@ -351,19 +351,19 @@ Status: done. Owner confirmed after playtest on 2026-11-28.
 Assigned to: Claude. Owner asked 2026-11-29.
 Files: `src/world_config.js`, `src/economy.js`, `src/world_city.js`, `src/shadows.js`, `src/hud.js`, `src/vehicle_update.js`, `src/vehicles.js`, `game.js` (removed), `index.html`, `tools/smoke_test.js`, `README.txt`, docs.
 Done when: four more tuning pads near (not at) the city corners, each fully working (pad, stop assist, panel, arrow, shadows) and shown on the minimap; traffic steering cap 2.6 rad/s; unused `game.js` removed; README launch/test instructions current; settled backlog items closed.
-Status: implemented in v0.32.0; awaiting owner playtest.
+Status: done. Owner confirmed after playtest on 2026-11-29.
 
 ### T-060 Renderer speedups (battery and heat)
 Assigned to: Claude. Owner asked 2026-11-29 ("worth it even if it runs well: less battery used and heat").
 Files: `src/renderer.js`, `src/shadows.js`, `src/vehicles.js`, `src/main.js`, `index.html`, `tools/smoke_test.js`, docs.
 Done when: fewer WebGL calls per frame with an identical picture; no wasted frames on high refresh screens.
-Status: implemented in v0.32.1; awaiting owner check on a device.
+Status: done. Owner confirmed after playtest on 2026-11-29.
 
 ### T-061 Smashable street lamps; bigger, solid trees
 Assigned to: Claude. Owner asked 2026-11-29 after playtesting.
 Files: `src/world_city.js`, `src/collisions.js`, `src/physics.js`, `src/shadows.js`, `src/renderer.js`, `src/map_grid.js`, `src/vehicles.js`, `src/camera_render.js`, `src/activities.js`, `src/events.js`, `index.html`, `tools/smoke_test.js`, docs.
 Done when: lamps break when driven into (no physics, low payout); trees about 3x to 4x taller with solid trunks, kept clear of roads, sidewalks and activity spots.
-Status: implemented in v0.33.0; awaiting owner playtest.
+Status: done. Owner confirmed after playtest on 2026-11-29. Street lamps "feel particularly good to smash" and draw players into exploring.
 
 ## Unnumbered backlog
 
