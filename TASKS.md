@@ -339,6 +339,12 @@ Why: first step toward verticality (raised decks, rooftops or a bridge may follo
 Done when: hills are one-line data entries; cars, props, trees and shadows follow them; the camera never sinks into one; the lawn and hills shade the same with no seam.
 Status: implemented in v0.31.0; awaiting owner playtest.
 
+### T-058 Semi camera, trailer hops, lamp flicker
+Assigned to: Claude. Owner asked 2026-11-28 after playtesting with the semi.
+Files: `src/camera_render.js`, `src/vehicles.js`, `src/collisions.js`, `src/world_city.js`, `index.html`, `tools/smoke_test.js`, docs.
+Done when: the semi's chase camera shows the whole rig; Super Springs hops lift the trailer with the cab; no flicker on the lamp poles.
+Status: implemented in v0.31.1; awaiting owner playtest.
+
 ## Unnumbered backlog
 
 - Discussion, not a task (owner note 2026-11-28): how quickly upgrades max out has the owner thinking about some kind of run-based gameplay. Talk it through before any design or code.

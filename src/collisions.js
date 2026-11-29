@@ -291,7 +291,10 @@ function updateSemiTrailer(semi, dt) {
   const trailerForwardSpeed = t.vx * tf[0] + t.vz * tf[1],
     trailerWheelRadius = Math.max(0.16, t.model?.wheels?.[0]?.radius || 0.374);
   t.wheelSpin = (t.wheelSpin || 0) - (trailerForwardSpeed * dt) / trailerWheelRadius;
-  t.y = driveSurfaceH(t.x, t.z) + 0.04;
+  // The trailer rides up with the cab when it leaves the ground (Super Springs hops, ramp jumps),
+  // so the whole rig hops together instead of the cab bouncing off a trailer left on the road.
+  const cabLift = Number.isFinite(semi.y) ? Math.max(0, semi.y - (driveSurfaceH(semi.x, semi.z) + 0.04)) : 0;
+  t.y = driveSurfaceH(t.x, t.z) + 0.04 + cabLift;
 }
 
 function resolveTrailerBuilding(semi, box) {
