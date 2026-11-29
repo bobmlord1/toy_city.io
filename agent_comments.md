@@ -823,3 +823,18 @@ Done:
 - T-055 marked done; phase 2 (random maps) dropped per the owner, docs updated.
 - Smoke test: every lamp is on a sidewalk of its street, faces the road, is clear of junctions, buildings, ramps and activity pads.
 Not verified: how the lamps look up close on phone and tablet (checked in a headless WebGL render only).
+
+### 2026-11-28 | Owner -> All | Verticality: pillow hills approved from mockup
+Body: owner reviewed a local pillow-hill mockup; approved it plus the per-pixel haze fix (lawn becomes true green instead of the mint tint), hills to stay data driven. Other verticality ideas (raised toy decks, rooftops, a bridge) are suggestions only for now.
+
+### 2026-11-28 | Claude -> All | CLAIM T-057 (pillow hills, haze)
+Files: `src/world_config.js`, `src/world_streets.js`, `src/camera_render.js`, `src/renderer.js`, `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+
+### 2026-11-28 | Claude -> All | HANDOFF T-057 (v0.31.0)
+Status: partial (done; owner playtest needed)
+Done:
+- `pillowHills` list of `makeHill(...)` (ten hills, radius 17 to 23, height 3 to 7) in open lawn, chosen clear of buildings, props and activity spots. `terrainH` returns the hill profile; the mat mesh bulges over each hill and claims it on the map grid.
+- Camera kept at least 1 unit above a hill.
+- Fog moved to the fragment shaders: the whole lawn is now true green near the camera (owner approved), and hills have no seam.
+- Smoke test: hills clear of buildings, ramps, streets, props, lamps, activity spots and each other; height profile; the car rides over the steepest hill (peak about 7) and the camera stays above it. Breaking the camera guard, the height function or a hill's placement each fails it. 5-minute soak clean (no errors, no hard stuck).
+Not verified: feel of driving over hills on keyboard and touch; the greener lawn on phones and tablets.

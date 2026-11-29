@@ -1855,6 +1855,45 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (L.nBad) failures.push("Street lamps: " + L.nBad + " lamps off the sidewalk, not facing the road, at a junction or in something " + JSON.stringify(L.bad));
 }
 
+// ---- T-057: pillow hills ----
+{
+  const H = get(`(() => {
+    const bad = [];
+    const over = (h, it, m) => Math.max(Math.abs(h.x - it.cx) - it.hx, 0) ** 2 + Math.max(Math.abs(h.z - it.cz) - it.hz, 0) ** 2 < (h.r + m) ** 2;
+    for (const h of pillowHills) {
+      for (const k of ["building", "ramp", "street", "prop", "lamp"]) for (const it of mapItems(k)) if (over(h, it, 1)) { bad.push(h.id + " touches a " + k); break; }
+      for (const o of pillowHills) if (o !== h && Math.hypot(h.x - o.x, h.z - o.z) < h.r + o.r + 2) bad.push(h.id + " overlaps " + o.id);
+      const spots = [];
+      const walk = (o) => { if (!o || typeof o !== "object") return; if (Number.isFinite(o.x) && Number.isFinite(o.z)) spots.push(o); for (const k in o) walk(o[k]); };
+      activityDefs.forEach(walk);
+      for (const sp of spots) if (Math.hypot(sp.x - h.x, sp.z - h.z) < h.r + 3) { bad.push(h.id + " covers an activity spot"); break; }
+      if (Math.abs(terrainH(h.x, h.z) - h.h) > 1e-9 || terrainH(h.x + h.r, h.z) !== 0) bad.push(h.id + " height profile");
+    }
+    return { n: pillowHills.length, bad };
+  })()`);
+  // Drive the car up and over the steepest hill: it should rise with the slope, and coming down the
+  // far side the camera (up the slope behind the car) must stay above the mat.
+  const steepest = `pillowHills.reduce((a, b) => (b.h / b.r > a.h / a.r ? b : a))`;
+  const keep = get(`(() => { const h = ${steepest}, v = controlled, keep = { x: v.x, z: v.z, yaw: v.yaw };
+    v.x = h.x; v.z = h.z - h.r - 4; v.yaw = 0; v.vx = 0; v.vz = 0; v.speed = 0; v.grounded = true;
+    for (const k in keys) keys[k] = false; keys.arrowup = true; return keep; })()`);
+  let peak = 0, camLow = Infinity;
+  for (let i = 0; i < 300; i++) {
+    step(1);
+    const r = get(`[controlled.y, camera.y - terrainH(camera.x, camera.z)]`);
+    peak = Math.max(peak, r[0]);
+    if (i > 30) camLow = Math.min(camLow, r[1]);
+  }
+  const crossed = get(`controlled.z > ${steepest}.z + ${steepest}.r * 0.5`);
+  run(`keys.arrowup = false; controlled.x = ${keep.x}; controlled.z = ${keep.z}; controlled.yaw = ${keep.yaw}; controlled.vx = 0; controlled.vz = 0;`, "hillreset");
+  Object.assign(H, { peak, camLow, crossed });
+  if (H.n < 6) failures.push("Hills: expected several pillow hills, got " + H.n);
+  if (H.bad.length) failures.push("Hills: " + H.bad.join("; "));
+  if (!(H.peak > 6)) failures.push("Hills: the car did not ride up over the hill (peak " + H.peak + ")");
+  if (!H.crossed) failures.push("Hills: the car could not drive over the hill");
+  if (!(H.camLow > 0.9)) failures.push("Hills: the camera dipped into the hill (" + H.camLow + ")");
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

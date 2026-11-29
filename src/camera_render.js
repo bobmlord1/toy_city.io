@@ -102,6 +102,9 @@ function updateCamera(dt) {
     camera.z = desired[2] + lagZ * k;
   }
   keepCameraOutOfBuildings(target);
+  // T-057: never let the camera sink into a pillow hill behind the car.
+  const hillFloor = terrainH(camera.x, camera.z) + 1.0;
+  if (camera.y < hillFloor) camera.y = hillFloor;
   return { target, desired };
 }
 function drawWorld(dt) {

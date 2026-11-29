@@ -1,4 +1,4 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.30.1
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.31.0
 
 WHAT'S NEW
 - Imported toy vehicles now have separately animated wheels.
@@ -186,3 +186,7 @@ Version 0.30.0:
 
 Version 0.30.1:
 - Street lights now stand only on sidewalks, along every street, with the light hanging out over the road. No more lamps in the middle of the grass.
+
+Version 0.31.0:
+- Pillow hills: ten soft, rounded hills on the lawns around the city, like cushions pushed up under the play mat. Drive up and over them.
+- The grass is now a true bright green near you. It used to have a misty mint tint because the haze was worked out from the far corners of the map.

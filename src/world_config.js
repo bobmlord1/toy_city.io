@@ -123,8 +123,35 @@ function registerStreetCollider(x, z, widthX, widthZ, topY) {
 function baseTerrainH() {
   return 0;
 }
-function terrainH() {
-  return 0;
+// T-057: pillow hills, like cushions pushed up under the play mat. Each is one line: centre,
+// radius and height. The profile is h * (1 - d^2/r^2)^2: a soft rounded top that flattens
+// smoothly into the mat at the rim. Keep hills inside a block's lawn, clear of buildings, ramps,
+// props and activity spots (the smoke test checks). Streets and sidewalks stay flat.
+function makeHill(id, x, z, { r, h }) {
+  return { id, x, z, r, h };
+}
+const pillowHills = [
+  makeHill("east-park", 238, 94, { r: 21, h: 6 }),
+  makeHill("west-start", -122, -14, { r: 17, h: 3.5 }),
+  makeHill("far-southwest", -318, -232, { r: 23, h: 4 }),
+  makeHill("southwest", -234, -116, { r: 20, h: 7 }),
+  makeHill("west-north", -204, 96, { r: 23, h: 5 }),
+  makeHill("north-west", -126, 204, { r: 21, h: 4 }),
+  makeHill("southeast-corner", 346, -326, { r: 21, h: 6 }),
+  makeHill("south", 96, -320, { r: 20, h: 5.5 }),
+  makeHill("east", 344, 8, { r: 21, h: 3 }),
+  makeHill("northeast", 202, 312, { r: 19, h: 6.5 }),
+];
+function pillowHillH(x, z) {
+  let y = 0;
+  for (const p of pillowHills) {
+    const s2 = ((x - p.x) ** 2 + (z - p.z) ** 2) / (p.r * p.r);
+    if (s2 < 1) y += p.h * (1 - s2) * (1 - s2); // hills never overlap, so adding is safe
+  }
+  return y;
+}
+function terrainH(x = 0, z = 0) {
+  return pillowHillH(x, z);
 }
 function profileForRamp(r, x, z) {
   if (Math.abs(x - r.x) > r.halfWidth || z <= r.startZ || z >= r.endZ) return 0;
