@@ -326,12 +326,47 @@ function scatterScenery(b, type) {
   }
 }
 for (const type of SCENERY_TYPES) scatterScenery(worldB, type);
-// Street lamps along the crossroad.
+// Street lamps (T-056): only on sidewalks, with the arm reaching out over the road.
+// Each block of every street gets one lamp per side, staggered so the two sides alternate,
+// and set back from the intersections. Lamps ask the map grid so they never stand in a ramp
+// or a building, and claim their spot. They are not solid (a lamp should never trap a car).
+const LAMP_SETBACK = SIDEWALK_OUTER - 1.0; // pole distance from the street centre line
+const LAMP_REACH = 5.2; // arm length toward the road; the head hangs over the outer lane
+const LAMP_HEIGHT = 4.4;
+const streetLamps = [];
+function buildStreetLamp(b, px, pz, dx, dz) {
+  // (dx, dz): unit direction from the pole toward the road (one axis only).
+  const y = ROAD_TOP_Y;
+  const box = (a0, a1, w, y0, y1, color) => {
+    // a0..a1 along the arm direction from the pole, w half width across it.
+    const x0 = px + dx * a0, x1 = px + dx * a1, z0 = pz + dz * a0, z1 = pz + dz * a1;
+    b.box(Math.min(x0, x1) - Math.abs(dz) * w, y + y0, Math.min(z0, z1) - Math.abs(dx) * w,
+      Math.max(x0, x1) + Math.abs(dz) * w, y + y1, Math.max(z0, z1) + Math.abs(dx) * w, color);
+  };
+  box(-0.22, 0.22, 0.22, 0, 0.22, [0.2, 0.22, 0.23]); // foot
+  box(-0.12, 0.12, 0.12, 0, LAMP_HEIGHT, [0.22, 0.25, 0.26]); // pole
+  box(-0.05, LAMP_REACH, 0.08, LAMP_HEIGHT - 0.2, LAMP_HEIGHT - 0.02, [0.28, 0.3, 0.3]); // arm
+  box(LAMP_REACH - 0.75, LAMP_REACH, 0.3, LAMP_HEIGHT - 0.3, LAMP_HEIGHT + 0.05, [0.92, 0.83, 0.52]); // head
+}
 worldB.useMaterial(0.34, 0.72, 6);
-for (let z = -86; z <= 86; z += 22) {
-  const y = terrainH(6, z);
-  worldB.box(5.8, y, z - 0.08, 6.05, y + 4.4, z + 0.08, [0.22, 0.25, 0.26]);
-  worldB.box(5.85, y + 4.2, z - 0.8, 7.2, y + 4.38, z + 0.08, [0.28, 0.3, 0.3]);
-  worldB.box(6.7, y + 4.1, z - 0.76, 7.25, y + 4.45, z - 0.18, [0.92, 0.83, 0.52]);
+for (let i = 0; i + 1 < streetLines.length; i++) {
+  const mid = (streetLines[i] + streetLines[i + 1]) / 2,
+    quarter = (streetLines[i + 1] - streetLines[i]) / 4;
+  for (const line of streetLines)
+    for (const along of ["z", "x"])
+      for (const side of [-1, 1]) {
+        const t = mid + side * quarter; // staggered: one side near each end of the block
+        const off = line + side * LAMP_SETBACK;
+        const px = along === "z" ? off : t,
+          pz = along === "z" ? t : off;
+        if (mapBlocked(px, pz, 0.3, 0.3, { ramp: 1.5, building: 0.5 })) continue;
+        const dx = along === "z" ? -side : 0,
+          dz = along === "z" ? 0 : -side;
+        buildStreetLamp(worldB, px, pz, dx, dz);
+        const lamp = { x: px, z: pz, dx, dz, street: line, along };
+        streetLamps.push(lamp);
+        mapClaim("lamp", px, pz, 0.22, 0.22, lamp);
+        staticShadowCasters.push({ x: px, z: pz, hw: 0.14, hl: 0.14, yaw: 0, height: LAMP_HEIGHT, alpha: 0.12 });
+      }
 }
 const worldMesh = worldB.finish();

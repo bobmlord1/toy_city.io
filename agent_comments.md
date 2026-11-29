@@ -808,3 +808,18 @@ Done:
 - `tools/map_snapshot.js` proves the city is unchanged: "Map identical: 11 parts match" (meshes, 195 buildings, shadow casters, 196 props, ramps, pad, activities, lawn sites, road spots, heights).
 - Smoke test: no overlapping footprints (buildings, trees, rocks, props, ramps, streets), all ramps claimed, registry used for a new prop type (stats and smash cash), unknown type errors, pad derived from its ramp. Deliberate breakages fail it.
 Not verified: nothing visual should change, but no browser look was taken. Phase 2 (semi-random maps) not started, as agreed.
+
+### 2026-11-28 | Owner -> All | T-055 checked; random maps dropped; lamps
+Body: things still work after the data-driven map; drop true randomization (phase 2). Street lights can appear in the middle of nowhere: they should only be next to roads with the overhang facing the road.
+
+### 2026-11-28 | Claude -> All | CLAIM T-056 (street lamps)
+Files: `src/world_city.js`, `tools/smoke_test.js`, `index.html`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+
+### 2026-11-28 | Claude -> All | HANDOFF T-056 (v0.30.1)
+Status: partial (done; owner playtest needed)
+Done:
+- Cause: the nine old lamps lined a crossroad at x = 6 from an earlier layout; there is no street there now.
+- Lamps now go one per side of every block of every street, staggered, set back from junctions, on the outer sidewalk with the arm reaching over the curb. They go through the map grid (none in buildings or ramps) and cast a thin shadow. Still not solid.
+- T-055 marked done; phase 2 (random maps) dropped per the owner, docs updated.
+- Smoke test: every lamp is on a sidewalk of its street, faces the road, is clear of junctions, buildings, ramps and activity pads.
+Not verified: how the lamps look up close on phone and tablet (checked in a headless WebGL render only).
