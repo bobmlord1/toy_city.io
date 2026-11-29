@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#152a34">
-<title>Toy City · v0.28.1</title>
+<title>Toy City · v0.29.0</title>
 <style>
   :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
   * { box-sizing: border-box; }
@@ -399,6 +399,14 @@ body.event-alert #eventTint{opacity:1;animation:eventAlertFlash 1.7s ease-in-out
 #cash.bump{animation:cashBump .4s ease-out}
 @keyframes cashBump{0%{transform:scale(1)}35%{transform:scale(1.25)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){#cashPop.show,#cash.bump{animation:none}}
+/* T-054: get-unstuck button, only shown after the car has been stuck for a while. */
+#unstuckBtn{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px);z-index:4;transform:translate(-50%,20px) scale(.8);opacity:0;pointer-events:none;min-height:52px;padding:10px 22px;border:3px solid #F4F1E8;border-radius:26px;background:#F4CF59;color:#152A34;font:950 17px system-ui;letter-spacing:.06em;box-shadow:0 5px 0 #0006,0 8px 18px #0005;cursor:pointer;transition:opacity .25s,transform .25s}
+#unstuckBtn.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;animation:unstuckPulse 1.6s ease-in-out infinite}
+#unstuckBtn .key{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#152A34;color:#F4CF59;font-size:12px}
+body.hud-mobile #unstuckBtn .key{display:none}
+body.hud-mobile #unstuckBtn{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 120px);font-size:15px}
+@keyframes unstuckPulse{0%,100%{box-shadow:0 5px 0 #0006,0 0 0 0 #F4CF5999}50%{box-shadow:0 5px 0 #0006,0 0 0 12px #F4CF5900}}
+@media (prefers-reduced-motion: reduce){#unstuckBtn.show{animation:none}}
 /* T-034: sound level button, just under the dashboard on the right (top set by src/audio.js). */
 #soundToggle,#musicToggle{position:fixed;right:14px;top:132px;z-index:4;width:40px;height:40px;margin:0;padding:0;border-radius:50%;border:2px solid #F4F1E8;background:#152A34E6;color:#F4F1E8;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;pointer-events:auto}
 #musicToggle{top:180px}
@@ -438,8 +446,9 @@ body.hud-mobile #upgradeClose{width:44px;height:44px;top:4px;right:4px}
 <button id="musicToggle" type="button" aria-label="Music on. Turn music off">&#x1F3B5;</button>
 <div id="message"></div>
 <div id="cashPop" aria-live="polite"></div>
+<button id="unstuckBtn" type="button" aria-label="Get unstuck: put the car back on the road">&#8635; GET UNSTUCK <span class="key">R</span></button>
 <div id="hint" class="panel">Explore a 4×4 toy city with 24 roaming cars and pickups, connected streets, ramps and upgrades.</div>
-<div id="help" class="panel"><b>DRIVE</b> W/S accelerate &nbsp; A left / D right &nbsp; <b>BOOST</b> Shift<br><b>EXIT / ENTER</b> E &nbsp; <b>HANDBRAKE</b> Space &nbsp; <b>CAMERA</b> C &nbsp; <b>SOUND</b> M &nbsp; <b>MUSIC</b> N<br>Crashes and airtime earn cash. Use the blue tuning ramp for top-speed, acceleration and impact upgrades; Shift gives a brief turbo boost, and smashed props pay extra cash.</div>
+<div id="help" class="panel"><b>DRIVE</b> W/S accelerate &nbsp; A left / D right &nbsp; <b>BOOST</b> Shift<br><b>EXIT / ENTER</b> E &nbsp; <b>HANDBRAKE</b> Space &nbsp; <b>CAMERA</b> C &nbsp; <b>UNSTUCK</b> R &nbsp; <b>SOUND</b> M &nbsp; <b>MUSIC</b> N<br>Crashes and airtime earn cash. Use the blue tuning ramp for top-speed, acceleration and impact upgrades; Shift gives a brief turbo boost, and smashed props pay extra cash.</div>
 <div id="touchActions" aria-label="Driving actions">
   <button class="actionbtn brake" id="brakeButton" data-action="brake" aria-label="Brake">▼</button>
   <button class="actionbtn boost" id="boostButton" data-action="boost" aria-label="Boost">⚡</button>
@@ -498,7 +507,7 @@ body.hud-mobile #upgradeClose{width:44px;height:44px;top:4px;right:4px}
   window.FREE_ROAM_VEHICLE_ASSETS={meta,buffer};
   // Game code is split into plain scripts that share one global scope, so ORDER MATTERS.
   // To add a file: create it in src/ and add it to this list (see ARCHITECTURE.md).
-  const SCRIPTS=["core", "audio", "music", "renderer", "world_config", "world_streets", "world_city", "backyard", "shadows", "vehicles", "props", "state", "economy", "activities", "events", "interaction", "feedback", "start_screen", "input", "collisions", "vehicle_update", "physics", "camera_render", "hud", "main"];
+  const SCRIPTS=["core", "audio", "music", "renderer", "world_config", "world_streets", "world_city", "backyard", "shadows", "vehicles", "props", "state", "economy", "activities", "events", "interaction", "feedback", "unstuck", "start_screen", "input", "collisions", "vehicle_update", "physics", "camera_render", "hud", "main"];
   for(const name of SCRIPTS){
    await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="src/"+name+".js?v=0.22.1";s.onload=resolve;s.onerror=()=>reject(new Error("Could not load src/"+name+".js. Check that the src folder is next to index.html."));document.body.appendChild(s);});
    if(window.TOY_CITY_FATAL)return;

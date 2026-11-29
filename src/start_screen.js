@@ -16,12 +16,12 @@ const START_VEHICLES = [
   },
   {
     id: "pickup",
-    good: "Tough and steady. Pushes crates and cars out of the way.",
-    tricky: "A little slower to turn and to stop.",
+    good: "Fastest on a straight road, and it knocks crates flying.",
+    tricky: "Slower to turn and to stop, and it slides in tight turns.",
   },
   {
     id: "semi",
-    good: "Huge and heavy! It barely notices a crash, and it pulls a trailer.",
+    good: "Huge and heavy! Smashes crates in one big hit, barely notices a crash, and pulls a trailer.",
     tricky: "Slow to get going, and it needs lots of room to turn and stop.",
   },
 ];
@@ -41,7 +41,7 @@ function startVehicle(i = startChoice) {
   return vehicles.find((v) => v.id === START_VEHICLES[i].id);
 }
 
-// Speed (acceleration; all share the same top speed), Turning and Strength, as 1 to 3 stars.
+// Speed (pick-up plus top speed), Turning and Strength (weight and smashing power), 1 to 3 stars.
 function startVehicleStars(v) {
   const list = START_VEHICLES.map((s) => vehicles.find((q) => q.id === s.id)).filter(Boolean);
   const rate = (get) => {
@@ -51,9 +51,9 @@ function startVehicleStars(v) {
     return hi > lo ? 1 + Math.round((2 * (get(v) - lo)) / (hi - lo)) : 2;
   };
   return {
-    speed: rate((q) => q.baseAccel),
+    speed: rate((q) => q.baseAccel / 6.4 + q.baseMaxSpeed / (23 * MPH_TO_MS)),
     turning: rate((q) => q.steerRate),
-    strength: rate((q) => q.mass + (q.trailer ? q.trailer.mass : 0)),
+    strength: rate((q) => q.smashWeight || 1),
   };
 }
 

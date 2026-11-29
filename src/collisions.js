@@ -96,7 +96,7 @@ function spawnPropDebris(p, kind, impact) {
 }
 function damageProp(p, impact, rammer) {
   if (!p || p.broken || impact < 3.0) return false;
-  const multiplier = rammer && rammer === controlled ? rammer.impactMultiplier || 1 : 1;
+  const multiplier = rammer && rammer === controlled ? (rammer.impactMultiplier || 1) * (rammer.smashWeight || 1) : 1;
   // A clean, meaningful hit should make visible progress without requiring an impact upgrade.
   // Contact latching below prevents sustained pushing from applying this repeatedly.
   p.hp -= Math.max(0, impact - 2.35) * 0.68 * multiplier;
@@ -183,13 +183,15 @@ function resolveVehicleProp(v, p, propIndex) {
     const rel = (p.vx - v.vx) * nx + (p.vz - v.vz) * nz;
     const impact = Math.max(0, -rel);
     registerPropImpact(p, v, impact);
-    const ramPower = v === controlled ? v.impactMultiplier || 1 : 1;
+    const weight = v === controlled ? v.smashWeight || 1 : 1; // T-031: heavier vehicles hit harder
+    const ramPower = v === controlled ? (v.impactMultiplier || 1) * weight : 1;
     // kickScale > 1 makes a prop feel lighter (the event creature uses it).
     const kick = clamp((impact * 1.25 + 1.5) * ramPower * (p.kickScale || 1), 1.5, 24);
     p.vx += nx * kick;
     p.vz += nz * kick;
-    v.vx -= nx * Math.min(impact * 0.12, 2);
-    v.vz -= nz * Math.min(impact * 0.12, 2);
+    // ...and lose less of their own speed doing it.
+    v.vx -= nx * Math.min((impact * 0.12) / weight, 2);
+    v.vz -= nz * Math.min((impact * 0.12) / weight, 2);
     p.roll += kick * 0.07;
   }
 }

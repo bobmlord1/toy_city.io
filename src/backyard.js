@@ -2,7 +2,7 @@
 // =============================================================================
 // src/backyard.js (T-026)
 // The backyard around the play mat: the real lawn the mat lies on (with mowing stripes), tall
-// grass tufts along the mat's edge, a few giant flowers, a wooden fence, the house (inside the
+// grass tufts along the mat's edge, clumps of tulips, a wooden fence, the house (inside the
 // fence, facing the mat), two trees, shrubs and a sandbox.
 // It is scenery only: no collisions, never reachable (the play area ends at PLAY_LIMIT).
 //
@@ -71,45 +71,58 @@ function buildBackyardMesh() {
       if (rnd() < 0.35) tuft(x + (rnd() - 0.5) * 20, z + (rnd() - 0.5) * 20);
     }
 
-  // --- Giant flowers: daisies and dandelions dotted over the lawn around the mat. ---
-  const flower = (x, z) => {
-    const h = 22 + rnd() * 40;
-    const daisy = rnd() < 0.6;
+  // --- Tulips: short, closed, in small clumps of one colour (owner, 2026-11-28: the tall daisies
+  // and dandelions did not read on phones; a fat bright bud on a short stem does). ---
+  const TULIP_COLORS = [
+    [0.93, 0.18, 0.22], // red
+    [0.98, 0.48, 0.66], // pink
+    [0.99, 0.8, 0.16], // yellow
+    [0.98, 0.5, 0.14], // orange
+    [0.62, 0.34, 0.86], // purple
+  ];
+  const tulip = (x, z, color, s) => {
+    const h = (11 + rnd() * 7) * s; // stem
     b.useMaterial(0.8, 0, 0);
-    b.box(x - 0.5, -0.8, z - 0.5, x + 0.5, h, z + 0.5, [0.28, 0.5, 0.2]); // stem
-    // A leaf or two on the stem.
-    card([x, h * 0.25, z], [x + 7, h * 0.38, z + 2], [x + 1, h * 0.3, z + 1.5], [0.3, 0.56, 0.22]);
-    card([x, h * 0.4, z], [x - 6, h * 0.52, z - 2], [x - 1, h * 0.45, z - 1.4], [0.3, 0.56, 0.22]);
-    // Flower head facing the mat, tilted up a little.
-    const face = Math.atan2(-z, -x);
-    const fx = Math.cos(face),
-      fz = Math.sin(face);
-    const head = [x + fx * 1.2, h, z + fz * 1.2];
-    const petals = daisy ? 12 : 16,
-      len = daisy ? 6 + rnd() * 3 : 4 + rnd() * 2;
-    const petal = daisy ? [0.97, 0.97, 0.94] : [0.98, 0.82, 0.16];
-    b.useMaterial(0.55, 0, 0);
-    for (let k = 0; k < petals; k++) {
-      const a = (k / petals) * Math.PI * 2,
-        a2 = a + (Math.PI * 2) / petals;
-      // Petal ring in the plane facing the mat (right = sideways, up tilted back 20 degrees).
-      const pt = (ang, r) => [
-        head[0] + (-fz * Math.cos(ang) - fx * 0.34 * Math.sin(ang)) * r,
-        head[1] + Math.sin(ang) * r * 0.94,
-        head[2] + (fx * Math.cos(ang) - fz * 0.34 * Math.sin(ang)) * r,
-      ];
-      card(pt(a, 1.6), pt(a2, 1.6), pt((a + a2) / 2, len), petal);
+    b.box(x - 0.45 * s, -0.8, z - 0.45 * s, x + 0.45 * s, h, z + 0.45 * s, [0.3, 0.55, 0.22]);
+    // Two broad leaves from the base, facing the mat.
+    const face = Math.atan2(-z, -x) + (rnd() - 0.5) * 1.2;
+    for (const side of [-1, 1]) {
+      const a = face + side * 0.9;
+      const ox = Math.cos(a),
+        oz = Math.sin(a);
+      card([x - oz * 1.6 * s, -0.8, z + ox * 1.6 * s], [x + oz * 1.6 * s, -0.8, z - ox * 1.6 * s], [x + ox * 4 * s, h * 0.75, z + oz * 4 * s], [0.32, 0.6, 0.24]);
     }
-    const center = daisy ? [0.98, 0.78, 0.12] : [0.95, 0.68, 0.1];
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2,
-        a2 = a + Math.PI / 4;
-      const pt = (ang) => [head[0] + fx * 0.5 - fz * Math.cos(ang) * 2, head[1] + Math.sin(ang) * 2, head[2] + fz * 0.5 + fx * Math.cos(ang) * 2];
-      card([head[0] + fx * 0.8, head[1], head[2] + fz * 0.8], pt(a), pt(a2), center);
-    }
+    // Closed bud: a smooth egg (a turned profile, sides only) closing to a point at the top.
+    b.useMaterial(0.45, 0, 0);
+    const budH = 7.5 * s,
+      budR = 2.9 * s,
+      seg = 6;
+    const profile = [
+      [0.35, 0],
+      [0.85, 0.22],
+      [1.0, 0.5],
+      [0.82, 0.8],
+      [0.0, 1.0],
+    ].map(([r, y]) => [r * budR, h + y * budH]);
+    for (let i = 0; i + 1 < profile.length; i++)
+      for (let k = 0; k < seg; k++) {
+        const a0 = (k / seg) * Math.PI * 2,
+          a1 = ((k + 1) / seg) * Math.PI * 2;
+        const P = ([r, y], ang) => [x + Math.cos(ang) * r, y, z + Math.sin(ang) * r];
+        const n = (ang) => [Math.cos(ang), 0.35, Math.sin(ang)]; // rounded shading
+        b.tri(P(profile[i], a0), P(profile[i + 1], a1), P(profile[i + 1], a0), color, n(a0), n(a1), n(a0));
+        if (profile[i][0] > 0 && profile[i + 1][0] > 0)
+          b.tri(P(profile[i], a0), P(profile[i], a1), P(profile[i + 1], a1), color, n(a0), n(a1), n(a1));
+        else b.tri(P(profile[i], a0), P(profile[i], a1), P(profile[i + 1], a1), color, n(a0), n(a1), n(a1));
+      }
   };
-  for (let k = 0; k < 34; k++) {
-    // On a ring around the mat, never on it, and inside the fence.
+  const tulipClump = (x, z) => {
+    const color = TULIP_COLORS[Math.floor(rnd() * TULIP_COLORS.length)];
+    const n = 3 + Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) tulip(x + (rnd() - 0.5) * 22, z + (rnd() - 0.5) * 22, jitter(color, 0.08), 1.15 + rnd() * 0.35);
+  };
+  for (let k = 0; k < 26; k++) {
+    // Clumps on a ring around the mat, never on it, and inside the fence.
     const a = rnd() * Math.PI * 2;
     const r = MAT_EDGE * (1.18 + rnd() * 1.6);
     const x = clamp(Math.cos(a) * r * 1.2, -W.x + 80, W.x - 80),
@@ -117,7 +130,7 @@ function buildBackyardMesh() {
     if (Math.max(Math.abs(x), Math.abs(z)) < MAT_EDGE + 40) continue;
     const Hs = BACKYARD_HOUSE;
     if (Math.abs(x - Hs.x) < Hs.halfWidth + 120 && z > Hs.z - 140) continue; // not in or at the house
-    flower(x, z);
+    tulipClump(x, z);
   }
 
   // --- Wooden privacy fence around the yard (planks with a pointed top, two rails). ---

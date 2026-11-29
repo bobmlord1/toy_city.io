@@ -122,6 +122,7 @@ function updateVehicle(v, dt) {
       throttle = forwardInput;
     wheelSteeringInput = steerInput;
     v.audioThrottle = throttle; // read by updateAudio() for the engine sound
+    v.tryingToDrive = !!(forwardInput || brakeInput || Math.abs(steerInput) > 0.2); // T-054 unstuck check
     if (throttle) {
       const airTraction = v.grounded === false ? 0.2 : 1;
       const boostMultiplier = boostActive ? 2.25 : 1;

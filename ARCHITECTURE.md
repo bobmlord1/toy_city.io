@@ -41,6 +41,7 @@ The files in `src/` are **plain scripts that share one global scope**, not ES mo
 | `world_config.js` | World size, street dimensions, ramp definitions, ground height (`driveSurfaceH`). |
 | `world_streets.js` | Data-driven street kit and its colliders. |
 | `feedback.js` | Reward feedback: cash chip (`rewardPop`), counter roll and bounce (`updateFeedback`, `cashBump`), protected big messages (`sayBig`) (T-027). |
+| `unstuck.js` | Get-unstuck button: shows only after the car has not moved for a while despite drive input; puts it on the nearest clear street (T-054). |
 | `start_screen.js` | Start screen vehicle picker (arrows, keys, swipe), star ratings from handling numbers, showroom camera, `applyStartVehicle()` (T-052). |
 | `backyard.js` | Backyard scenery around the play mat: real lawn, grass tufts, flowers, fence, house, trees, shrubs, sandbox (T-026). One mesh, drawn first with its own far plane, no colliders. |
 | `world_city.js` | Yard, ramp meshes, buildings, trees, lamps. Ends by building `worldMesh`. |
@@ -167,9 +168,33 @@ Before START, `main.js` still draws the world each frame (no physics), and `upda
 
 ## Backyard scenery (T-026)
 
-The toy city is a play mat lying on a real backyard lawn. Scale: 1 unit is about 2.5 cm (a toy car is about 10 cm). `src/backyard.js` builds one mesh (about 43,000 vertices, one draw call): the real lawn 0.8 below the mat top with mowing stripes, the neighbour's grass to the horizon, grass tufts (5 to 16 units) just off each edge of the mat, 30 or so giant daisies and dandelions, a 72-unit wooden fence (`BACKYARD_FENCE`, about 1,500 to 1,900 units out), the house (`BACKYARD_HOUSE`) inside the yard with its back to the north fence (windows at least 90 units from its corners, a red front door with a porch), two trees, round shrubs along the fence and a sandbox with a pail and spade. Mostly flat cards lit from the mat's side.
+The toy city is a play mat lying on a real backyard lawn. Scale: 1 unit is about 2.5 cm (a toy car is about 10 cm). `src/backyard.js` builds one mesh (about 43,000 vertices, one draw call): the real lawn 0.8 below the mat top with mowing stripes, the neighbour's grass to the horizon, grass tufts (5 to 16 units) just off each edge of the mat, about 26 clumps of short closed tulips (red, pink, yellow, orange, purple), a 72-unit wooden fence (`BACKYARD_FENCE`, about 1,500 to 1,900 units out), the house (`BACKYARD_HOUSE`) inside the yard with its back to the north fence (windows at least 90 units from its corners, a red front door with a porch), two trees, round shrubs along the fence and a sandbox with a pail and spade. Mostly flat cards lit from the mat's side.
 
 `drawBackyard(view, aspect)` runs at the start of `drawWorld()`: its own projection (far `BACKYARD_FAR` 7000; the city's is 1400), a lighter haze (`uFogRange`, `BACKYARD_FOG`; the city uses 480 to 1050), then `gl.clear(DEPTH_BUFFER_BIT)` so the city always draws on top. That is safe because all scenery lies outside the square mat and the camera stays over the mat. Nothing here collides or can be reached (`PLAY_LIMIT`).
+
+## Vehicle handling (T-031)
+
+The three starting vehicles are tuned to feel different, measured with `node tools/handling_report.js` (headless; buildings and other traffic moved aside):
+
+| Measure | Compact | Pickup | Semi |
+|---|---|---|---|
+| 0 to 15 mph (s) | 1.2 | 1.7 | 2.7 |
+| Top speed (mph) | 20 | 23 | 22 |
+| Stop from 20 mph (units) | 2.9 | 3.7 | 6.1 |
+| Turn radius at full lock (units) | 1.9 | 2.6 | 5.4 |
+| Crate thrown at (mph) | 27.3 | 37.6 | 50.4 |
+| Own speed lost on a crate (mph) | 2.4 | 1.7 | 1 |
+| Parked car knocked to (mph) | 13.8 | 19.8 | 23.7 |
+| Own speed lost on a car (mph) | 13.2 | 11.3 | 4.2 |
+
+- **Compact:** quickest to pick up speed (`accel` 6.4) and the tightest turns (`steerRate` 2.3); light, so it loses the most speed in crashes and takes about three full-speed hits to break a crate.
+- **Pickup:** the highest top speed (23 mph) and a little more slide in hard turns (`lateralGrip` 3.2); `smashWeight` 1.35, so crates fly further and break in two hits.
+- **Semi:** slow to start and turn (`accel` 3.4, `steerRate` 0.9), 22 mph top; `smashWeight` 2.0, so it breaks a crate in one full-speed hit and barely slows down.
+- `smashWeight` (vehicles.js, default 1) multiplies prop damage (`damageProp`) and the kick given to props, and divides the speed the vehicle loses on a prop (`resolveVehicleProp`). Vehicle-to-vehicle crashes already used mass. The start screen stars read these numbers: Speed from `baseAccel` and `baseMaxSpeed`, Turning from `steerRate`, Strength from `smashWeight`.
+
+## Get unstuck (T-054)
+
+`updateUnstuck(dt)` (from `main.js`) keeps the spot where the driven vehicle last was; moving more than `UNSTUCK_MOVE` (1.5 units) resets it. After `UNSTUCK_AFTER` (4 s) without real movement, of which at least `UNSTUCK_TRYING` (1.5 s) with gas, reverse or steering held (`v.tryingToDrive`, set in vehicle_update.js), `#unstuckBtn` shows. A parked car with no input never brings it up. `getUnstuck()` (button or R while it shows) finds the nearest street centre line, faces along it the way the car was roughly pointing, puts it in the right-hand lane, slides along the street until no vehicle is within 7 units, and stops it level; the semi's trailer is placed behind it.
 
 ## Tuning ramp and its arrow
 
