@@ -372,7 +372,13 @@ The owner declared the game complete at v1.0.0 after playtesting every feature. 
 Assigned to: Claude. Owner reported 2026-11-29 from an older iPhone: the game "keeps freezing in this spot" and the UI breaks (screenshot: page zoomed in).
 Files: `index.html`, `src/input.js`, `src/core.js`, `tools/smoke_test.js`, docs.
 Done when: double tap and pinch no longer zoom the page; lost graphics show a Reload card instead of a frozen picture.
-Status: implemented in v1.0.1; awaiting owner check on the iPhone.
+Status: done (owner 2026-11-29). The iPhone's real problem turned out to be a saved DESKTOP layout choice; see T-063.
+
+### T-063 Remove the HUD layout override
+Assigned to: Claude. Owner asked 2026-11-29: the child's iPhone was stuck in the desktop layout; the override was only ever for testing.
+Files: `index.html`, `src/input.js`, `tools/smoke_test.js`, docs.
+Done when: no layout button; layout always chosen from the device; any saved choice cleared.
+Status: implemented in v1.0.2; awaiting owner check.
 
 ## Unnumbered backlog
 

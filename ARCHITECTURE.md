@@ -206,6 +206,10 @@ The three starting vehicles are tuned to feel different, measured with `node too
 - Random map layouts were dropped by the owner (2026-11-28); the map stays hand-made. The registries are for adding things easily.
 - **Street lamps** (T-056, `world_city.js`): one per side of every block of every street, staggered, a quarter block in from each junction. The pole stands on the outer part of the sidewalk and the arm (`LAMP_REACH`) reaches toward the road so the head hangs over the curb. Placed through the grid (skipped inside ramps or buildings), claimed as `lamp`, listed in `streetLamps`. Not solid on purpose.
 
+## HUD layout (T-063)
+
+`setHudProfile()` in `input.js` picks the layout on load and on every resize: `hud-mobile` for a coarse pointer or a viewport up to 760 px wide, otherwise `hud-desktop`. There is no manual override any more (the old AUTO/DESKTOP/MOBILE button and its `toyCityHudMode` localStorage key were removed; the key is deleted on load so no device stays stuck).
+
 ## iPhone Safari zoom and lost graphics (T-062)
 
 iOS Safari ignores `user-scalable=no`, so a double tap or pinch on the HUD zoomed the page (owner screenshot from an iPhone, 2026-11-29: dashboard running off the right edge, touch controls off screen, car apparently frozen). `html, body` now have `touch-action:manipulation` (no double-tap zoom), `user-select:none` and `-webkit-touch-callout:none`; `input.js` cancels Safari's `gesturestart`/`gesturechange` (pinch) unless the page is already zoomed (`visualViewport.scale > 1.01`), so a stuck zoom can still be pinched back. `core.js` handles `webglcontextlost` with a restart card and a Reload button (`showFatalError(title, detail, advice, offerReload)`). Note that `touch-action` is intersected with ancestors, which is why the body uses `manipulation` and not `none` (the start screen needs `pan-y`).
