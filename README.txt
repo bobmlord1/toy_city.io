@@ -1,6 +1,16 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.33.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 1.0.0
 
 A toy-city driving game for the browser: drive toy cars, pickups and a semi around a play-mat city, jump ramps, smash crates, run activities and spend your cash on upgrades at the gold tuning pads.
+
+WHAT'S IN 1.0
+- A play-mat city: knit grass, glossy plastic buildings, pillow hills, big toy trees, street lights, and a backyard with a house, fence and tulips around the edge.
+- Three vehicles to choose from on the start screen (compact car, pickup truck and a semi with its trailer), each with its own handling.
+- 24 traffic cars and pickups driving the streets.
+- 24 optional activities: deliveries, smash jobs and stunt jumps over three stunt ramps. Nothing is timed and nothing can be failed.
+- Smash crates, barrels and street lights for cash.
+- Five gold tuning pads to spend cash on top speed, acceleration and impact upgrades.
+- Dr. BadDude's Toybox Events: City Under Attack, Tuning Ray (Soap Tires, Super Springs, Turbo Overload, Boing Bumpers), Reward Ring, Treasure and Rival.
+- Music, sound effects, a minimap, keyboard and touch controls, and a "get unstuck" button that appears if the car is stuck.
 
 HOW TO PLAY LOCALLY
 1. In this folder run:  python3 -m http.server
@@ -225,3 +235,6 @@ Version 0.32.1:
 Version 0.33.0:
 - Street lights can be smashed: drive into one and it snaps off at the base for a small $5 reward. They stand still until hit (they don't get pushed around like crates).
 - Trees are three to four times bigger, each a slightly different height, and they are solid now: you bump into the trunk instead of driving through.
+
+Version 1.0.0:
+- First complete release. No gameplay changes from 0.33.0; the owner judged the game complete and satisfying after playtesting everything.

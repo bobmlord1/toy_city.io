@@ -365,6 +365,9 @@ Files: `src/world_city.js`, `src/collisions.js`, `src/physics.js`, `src/shadows.
 Done when: lamps break when driven into (no physics, low payout); trees about 3x to 4x taller with solid trunks, kept clear of roads, sidewalks and activity spots.
 Status: done. Owner confirmed after playtest on 2026-11-29. Street lamps "feel particularly good to smash" and draw players into exploring.
 
+### Release 1.0.0 (2026-11-29)
+The owner declared the game complete at v1.0.0 after playtesting every feature. Nothing is awaiting playtest. Future work should come from watching the child play: what he returns to, ignores or asks for. If the city ever feels too quick to see, the owner's playtest suggests small things to discover around the map (hidden toys, rare props, a secret ramp) rather than new systems.
+
 ## Unnumbered backlog
 
 - Renderer, optional follow-up to T-060: the matrix helpers (`matMul`, `modelMatrix`) still allocate a small array per call (several hundred a frame). Only worth it if a device shows garbage-collection stutter.

@@ -904,3 +904,6 @@ Not verified: a lamp breaking on screen (headless renders only caught the approa
 
 ### 2026-11-29 | Owner -> All | Playtest: everything confirmed; game at a satisfying place
 Body: all recent changes tested, including two Rival events (now confirmed). Lamps are prominent enough to pull players into exploring and feel particularly good to smash. The core loop is satisfying (owner kept playing past what testing needed). Only worry: how quickly a player sees everything; owner is wary of growing the scope and considers the game at a satisfactory place. Marked T-047, T-059, T-060, T-061 done.
+
+### 2026-11-29 | Owner -> All | Release 1.0.0
+Body: bump to 1.0. Version set to v1.0.0 (index.html, README); README opens with a summary of what is in the game; TASKS records the release and how to choose future work (watch the child play). A GitHub release v1.0.0 is tagged at this commit.
