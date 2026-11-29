@@ -117,6 +117,7 @@ Files: environment/rendering files as required, billboard asset(s) (new), `TASKS
 Why: Establish the backyard setting through a small, cohesive set of inexpensive distant and perimeter billboard props rather than a panoramic skybox.
 Done when: a restrained selection of billboard scenery (e.g. fence, house silhouette, oversized garden/yard details, grass or flowers) frames the toy city and reinforces its backyard scale; placements are visually coherent, avoid interfering with driving or camera view, and remain performant on target devices.
 Notes: Skybox generation/integration is dropped for now. Billboards should be simple, low-cost, non-colliding visual accents; do not add playable geometry or introduce an asset pipeline. Prioritize clear horizon composition and a seamless-feeling perimeter.
+Status: implemented in v0.26.0 (Claude, 2026-11-28); awaiting owner review and playtest.
 ### T-052 Start screen polish and vehicle selection
 Assigned to: Claude; project owner playtests.
 Files: startup screen/UI files, vehicle selection/configuration files as required, TASKS.md.
@@ -147,7 +148,7 @@ Files: rendering/material files and affected assets as required, `TASKS.md`.
 Why: Reinforce the molded-plastic toy aesthetic across the existing cars, roads, buildings, props, ramps and upgrade pads.
 Done when: a focused visual audit identifies and improves inconsistent materials/lighting using the existing renderer and procedural asset approach; the world reads as a cohesive toy playset; performance and legibility remain acceptable.
 Notes: No new rendering engine, external asset pipeline, or broad visual rebuild. Make a few targeted improvements and review them in-game.
-Status: first pass implemented in v0.24.0 (owner asked 2026-11-27: world looks washed out, wants glossy plastic). Fixed the shader causes of the washout, separated glossy toys from a satin play mat, shared look for both lighting modes, brighter lawn and vehicle paint. Awaiting owner visual review. Second pass in v0.25.0 (owner approved 2026-11-28): rounded-edge lighting on all blocks and cylinder rims, contact shading, clearcoat and wrap lighting, and a knitted play-mat lawn using a baked bump map. Awaiting owner playtest, especially on a phone.
+Status: done. Owner approved the visual direction after playtest on 2026-11-28 (no issues on iPad mini 6). History: first pass implemented in v0.24.0 (owner asked 2026-11-27: world looks washed out, wants glossy plastic). Fixed the shader causes of the washout, separated glossy toys from a satin play mat, shared look for both lighting modes, brighter lawn and vehicle paint. Awaiting owner visual review. Second pass in v0.25.0 (owner approved 2026-11-28): rounded-edge lighting on all blocks and cylinder rims, contact shading, clearcoat and wrap lighting, and a knitted play-mat lawn using a baked bump map. Awaiting owner playtest, especially on a phone.
 
 ### T-030 Free-roam discovery and world layout review
 Assigned to: project owner / ChatGPT design; Claude only for approved placement changes.

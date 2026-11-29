@@ -121,6 +121,8 @@ function drawWorld(dt) {
     [target[0] + shake[0] * 0.5, target[1] + shake[1] * 0.5, target[2] + shake[2] * 0.5],
     [0, 1, 0],
   );
+  gl.uniform3fv(loc.camera, [camera.x, camera.y, camera.z]);
+  drawBackyard(view, canvas.width / canvas.height); // T-026: scenery first, then depth is cleared
   const proj = perspective((58 * Math.PI) / 180, canvas.width / canvas.height, 0.1, 1400);
   const vp = matMul(proj, view);
   gl.uniformMatrix4fv(loc.vp, false, vp);

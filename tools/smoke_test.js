@@ -1600,6 +1600,19 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (!/if \(loc\.fabricOrigin\)\s*gl\.uniform2f\(loc\.fabricOrigin/.test(read("src/camera_render.js"))) failures.push("Fabric: camera_render.js should set the knit origin each frame");
 }
 
+// ---- T-026: backyard scenery ----
+{
+  const y = get(`(() => ({ count: backyardMesh.count, far: BACKYARD_FAR,
+    fence: BACKYARD_FENCE, limit: PLAY_LIMIT, half: WORLD_HALF }))()`);
+  if (!(y.count > 0 && y.count < 60000)) failures.push("Backyard: scenery mesh should exist and stay cheap (" + y.count + " vertices)");
+  if (!(Math.min(y.fence.x, -y.fence.zNear, y.fence.zFar) > y.half * 2)) failures.push("Backyard: the fence should stand well beyond the play mat");
+  const cam = read("src/camera_render.js");
+  const iBack = cam.indexOf("drawBackyard("), iWorld = cam.indexOf("draw(worldMesh");
+  if (iBack < 0 || iWorld < 0 || iBack > iWorld) failures.push("Backyard: drawBackyard must run before the city is drawn");
+  if (!/gl\.clear\(gl\.DEPTH_BUFFER_BIT\)/.test(read("src/backyard.js"))) failures.push("Backyard: depth must be cleared after the scenery so the city always draws on top");
+  if (/buildingColliders|props\.push|addProp/.test(read("src/backyard.js"))) failures.push("Backyard: scenery must not add colliders or props");
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

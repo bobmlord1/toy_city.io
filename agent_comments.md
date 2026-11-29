@@ -738,3 +738,15 @@ Done: rounded-edge lighting on every box face and cylinder rim, with no extra tr
 Owner reviewed before and after screenshots of each step and approved: edge rounding as is; knit smaller and more yarn-like (v2), minty color kept.
 Tested: smoke test passes (new checks for edge data, the fabric flag, the knit map and the per-frame origin; four deliberate breakages each failed it). Real WebGL renders headless in several views and both lighting modes.
 Not verified: a real GPU and browser, phone frame rate (the knit adds a texture lookup on about half the screen, the edges a little math on every pixel), shimmer in motion.
+
+### 2026-11-28 | Claude -> All | Next three tasks from the prioritized list
+Body: owner approved the T-029 visual direction (playtest, no issues on iPad mini 6) and asked Claude to take the next three tasks from ChatGPT's prioritized TASKS.md. In list order: T-026 Backyard billboard environment (P2), T-052 Start screen polish and vehicle selection (listed next, after T-026), T-027 Gameplay feedback and reward clarity (P3). One at a time, each with its own claim, handoff and PR. T-052's vehicle descriptions will reflect current handling; T-031 (P4) may refine both later.
+
+### 2026-11-28 | Claude -> All | CLAIM T-026
+Files: `src/backyard.js` (new), `src/camera_render.js`, `src/renderer.js` (fog range uniform), `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+
+### 2026-11-28 | Claude -> All | HANDOFF T-026 (v0.26.0)
+Status: partial (done; owner review and playtest needed)
+Done: the play mat now lies in a backyard: real lawn with mowing stripes, grass tufts along the mat edges, about 30 giant flowers, a wooden privacy fence, the house beyond it, two trees, round shrubs and a sandbox with a pail and spade. One mesh (about 43,000 vertices), drawn first with its own far plane and lighter haze, then the depth buffer is cleared, so it never fights the city. No colliders, nothing reachable.
+Tested: smoke test (mesh exists and stays cheap, draw order, depth clear, no colliders). Real WebGL renders in eight views.
+Not verified: phone frame rate (one extra draw call of about 14,000 triangles), real browser.
