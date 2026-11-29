@@ -46,6 +46,21 @@ function mapClaim(kind, cx, cz, hx, hz, ref = null) {
     }
   return item;
 }
+// Remove a claimed item (T-061: trees cleared from activity spots after activities load).
+function mapUnclaim(item) {
+  const list = mapGrid.byKind.get(item.kind);
+  if (list && list.includes(item)) list.splice(list.indexOf(item), 1);
+  if (!Number.isFinite(item.hx) || !Number.isFinite(item.hz)) {
+    const i = mapGrid.bands.indexOf(item);
+    if (i >= 0) mapGrid.bands.splice(i, 1);
+    return;
+  }
+  for (let ix = mapCellOf(item.cx - item.hx); ix <= mapCellOf(item.cx + item.hx); ix++)
+    for (let iz = mapCellOf(item.cz - item.hz); iz <= mapCellOf(item.cz + item.hz); iz++) {
+      const cell = mapGrid.cells.get(mapCellKey(ix, iz));
+      if (cell && cell.includes(item)) cell.splice(cell.indexOf(item), 1);
+    }
+}
 function mapItems(kind) {
   return mapGrid.byKind.get(kind) || [];
 }

@@ -131,6 +131,19 @@ const personModel = (() => {
   return b.finish();
 })();
 const debrisModels = {
+  // T-061: street lamp pieces (grey pole bits, a yellow lamp head piece).
+  lamp: (() => {
+    const b = new MeshBuilder();
+    b.useMaterial(0.34, 0.72, 0);
+    b.box(-0.5, -0.25, -0.25, 0.5, 0.25, 0.25, [0.22, 0.25, 0.26]);
+    return b.finish();
+  })(),
+  lampHead: (() => {
+    const b = new MeshBuilder();
+    b.useMaterial(0.2, 0, 0);
+    b.box(-0.5, -0.4, -0.5, 0.5, 0.4, 0.5, [0.92, 0.83, 0.52]);
+    return b.finish();
+  })(),
   crate: (() => {
     const b = new MeshBuilder();
     b.useMaterial(0.22, 0, 0);

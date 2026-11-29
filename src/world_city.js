@@ -284,17 +284,28 @@ const SCENERY_TYPES = [
     seed: 918273,
     material: [0.96, 0, 5],
     sample: (rand) => ({ x: -425 + rand() * 850, z: -425 + rand() * 850, r: 0.65 + rand() * 0.42 }),
-    blocked: ({ x, z, r }) => mapBlocked(x, z, 0, 0, { street: 1.0, ramp: 2 }) || mapBlocked(x, z, r, r, { building: 2, rock: 2 }),
-    build(b, { x, z, r }) {
-      mapClaim("tree", x, z, r * 0.82, r * 0.82);
-      const y = terrainH(x, z);
-      b.useMaterial(0.28, 0, 5);
-      b.box(x - 0.17, y, z - 0.17, x + 0.17, y + 1.5, z + 0.17, [0.48, 0.25, 0.09]); // trunk
-      b.useMaterial(0.24, 0, 7);
-      b.box(x - r * 0.82, y + 1.08, z - r * 0.82, x + r * 0.82, y + 2.25, z + r * 0.82, [0.1, 0.61, 0.17]);
-      b.box(x - r * 0.62, y + 2.05, z - r * 0.62, x + r * 0.62, y + 3.18, z + r * 0.62, [0.14, 0.69, 0.2]);
-      b.box(x - r * 0.4, y + 2.98, z - r * 0.4, x + r * 0.4, y + 3.92, z + r * 0.4, [0.21, 0.76, 0.24]);
-      b.cylinderY(x, y + 3.92, z, r * 0.2, 0.11, [0.35, 0.84, 0.29], 10);
+    // T-061 (owner playtest 2026-11-29): trees were far too small and had no collision. Each tree
+    // is now scaled 3x to 4x (TREE_SCALE_MIN..MAX; the variation comes from the tree's index, so
+    // the random stream and the spots tried are unchanged), and its trunk is solid. The whole
+    // canopy stays off streets and sidewalks (it would hit the semi and the lamps), buildings,
+    // ramps and rocks. Trees have their own mesh (treeMesh) so activities.js can clear any that
+    // stand on an activity spot (clearTreesNear) once the activity data exists.
+    blocked: ({ x, z, r, i }) => {
+      const s = treeScale(i),
+        crown = r * 0.82 * s;
+      return mapBlocked(x, z, crown, crown, { street: 0.3, ramp: 2, building: 1.5, rock: 1 });
+    },
+    build(b, { x, z, r, i }) {
+      const s = treeScale(i),
+        k = r * s,
+        trunk = 0.17 * s;
+      // A solid trunk (cars bump into it like a rock) and a soft shadow under the canopy.
+      const collider = { id: "tree-" + i, x, z, hw: trunk * 1.1, hl: trunk * 1.1, yaw: 0, kind: "tree" };
+      buildingColliders.push(collider);
+      const shadow = { x, z, hw: k * 0.7, hl: k * 0.7, yaw: 0, height: 3.0 * s, alpha: 0.13 };
+      staticShadowCasters.push(shadow);
+      const claim = mapClaim("tree", x, z, k * 0.82, k * 0.82);
+      sceneryTrees.push({ x, z, k, s, trunk, collider, shadow, claim });
     },
   },
   {
@@ -315,6 +326,45 @@ const SCENERY_TYPES = [
     },
   },
 ];
+const sceneryTrees = [];
+function buildTreeMesh() {
+  const b = new MeshBuilder();
+  for (const { x, z, k, s, trunk } of sceneryTrees) {
+    const y = terrainH(x, z);
+    b.useMaterial(0.28, 0, 5);
+    b.box(x - trunk, y - 0.05, z - trunk, x + trunk, y + 1.5 * s, z + trunk, [0.48, 0.25, 0.09]); // trunk
+    b.useMaterial(0.24, 0, 7);
+    b.box(x - k * 0.82, y + 1.08 * s, z - k * 0.82, x + k * 0.82, y + 2.25 * s, z + k * 0.82, [0.1, 0.61, 0.17]);
+    b.box(x - k * 0.62, y + 2.05 * s, z - k * 0.62, x + k * 0.62, y + 3.18 * s, z + k * 0.62, [0.14, 0.69, 0.2]);
+    b.box(x - k * 0.4, y + 2.98 * s, z - k * 0.4, x + k * 0.4, y + 3.92 * s, z + k * 0.4, [0.21, 0.76, 0.24]);
+    b.cylinderY(x, y + 3.92 * s, z, k * 0.2, 0.11 * s, [0.35, 0.84, 0.29], 10);
+  }
+  return b.finish();
+}
+// Remove trees whose canopy comes within `clearance` of any point (activity spots); returns how
+// many went. Rebuilds the tree mesh; the caller rebuilds static shadows if shadows already exist.
+function clearTreesNear(points, clearance) {
+  const before = sceneryTrees.length;
+  for (let i = sceneryTrees.length - 1; i >= 0; i--) {
+    const t = sceneryTrees[i];
+    if (!points.some((p) => Math.hypot(p.x - t.x, p.z - t.z) < clearance + t.k * 0.82)) continue;
+    sceneryTrees.splice(i, 1);
+    buildingColliders.splice(buildingColliders.indexOf(t.collider), 1);
+    t.shadow.hidden = true;
+    mapUnclaim(t.claim);
+  }
+  if (sceneryTrees.length !== before) {
+    disposeMesh(treeMesh);
+    treeMesh = buildTreeMesh();
+  }
+  return before - sceneryTrees.length;
+}
+const TREE_SCALE_MIN = 3,
+  TREE_SCALE_MAX = 4;
+function treeScale(i) {
+  // An even spread between min and max, different for neighbouring trees (golden ratio steps).
+  return TREE_SCALE_MIN + (TREE_SCALE_MAX - TREE_SCALE_MIN) * ((i * 0.6180339887) % 1);
+}
 function scatterScenery(b, type) {
   let seed = type.seed;
   const rand = () => {
@@ -324,20 +374,25 @@ function scatterScenery(b, type) {
   b.useMaterial(...type.material);
   for (let i = 0; i < type.count; i++) {
     const spot = type.sample(rand);
+    spot.i = i;
     if (type.blocked(spot)) continue;
     type.build(b, spot, i);
   }
 }
 for (const type of SCENERY_TYPES) scatterScenery(worldB, type);
+let treeMesh = buildTreeMesh();
 // Street lamps (T-056): only on sidewalks, with the arm reaching out over the road.
 // Each block of every street gets one lamp per side, staggered so the two sides alternate,
 // and set back from the intersections. Lamps ask the map grid so they never stand in a ramp
 // or a building, and claim their spot. They are not solid (a lamp should never trap a car).
+// T-061: lamps are smashable (collisions.js, updateLampSmashes): they never move, and a car
+// driving into one snaps it off, leaving the foot. They have their own mesh (lampMesh), rebuilt
+// when one breaks, so the world mesh never changes.
 const LAMP_SETBACK = SIDEWALK_OUTER - 1.0; // pole distance from the street centre line
 const LAMP_REACH = 5.2; // arm length toward the road; the head hangs over the outer lane
 const LAMP_HEIGHT = 4.4;
 const streetLamps = [];
-function buildStreetLamp(b, px, pz, dx, dz) {
+function buildStreetLamp(b, px, pz, dx, dz, broken = false) {
   // (dx, dz): unit direction from the pole toward the road (one axis only).
   const y = ROAD_TOP_Y;
   const box = (a0, a1, w, y0, y1, color) => {
@@ -349,12 +404,15 @@ function buildStreetLamp(b, px, pz, dx, dz) {
   // Faces drawn exactly on the sidewalk surface flicker against it (z-fighting; faces are not
   // culled), so the foot sinks a little into the sidewalk and the pole starts inside the foot.
   box(-0.22, 0.22, 0.22, -0.06, 0.22, [0.2, 0.22, 0.23]); // foot
+  if (broken) {
+    box(-0.12, 0.12, 0.12, 0.1, 0.55, [0.22, 0.25, 0.26]); // snapped-off stub
+    return;
+  }
   box(-0.12, 0.12, 0.12, 0.1, LAMP_HEIGHT, [0.22, 0.25, 0.26]); // pole
   // The arm stops short of the head's far end; matching end faces would flicker (z-fighting).
   box(-0.05, LAMP_REACH - 0.2, 0.08, LAMP_HEIGHT - 0.2, LAMP_HEIGHT - 0.02, [0.28, 0.3, 0.3]); // arm
   box(LAMP_REACH - 0.75, LAMP_REACH, 0.3, LAMP_HEIGHT - 0.3, LAMP_HEIGHT + 0.05, [0.92, 0.83, 0.52]); // head
 }
-worldB.useMaterial(0.34, 0.72, 6);
 for (let i = 0; i + 1 < streetLines.length; i++) {
   const mid = (streetLines[i] + streetLines[i + 1]) / 2,
     quarter = (streetLines[i + 1] - streetLines[i]) / 4;
@@ -368,11 +426,18 @@ for (let i = 0; i + 1 < streetLines.length; i++) {
         if (mapBlocked(px, pz, 0.3, 0.3, { ramp: 1.5, building: 0.5 })) continue;
         const dx = along === "z" ? -side : 0,
           dz = along === "z" ? 0 : -side;
-        buildStreetLamp(worldB, px, pz, dx, dz);
-        const lamp = { x: px, z: pz, dx, dz, street: line, along };
+        const shadow = { x: px, z: pz, hw: 0.14, hl: 0.14, yaw: 0, height: LAMP_HEIGHT, alpha: 0.12 };
+        const lamp = { id: "lamp-" + streetLamps.length, x: px, z: pz, dx, dz, street: line, along, broken: false, shadow };
         streetLamps.push(lamp);
         mapClaim("lamp", px, pz, 0.22, 0.22, lamp);
-        staticShadowCasters.push({ x: px, z: pz, hw: 0.14, hl: 0.14, yaw: 0, height: LAMP_HEIGHT, alpha: 0.12 });
+        staticShadowCasters.push(shadow);
       }
 }
+function buildLampMesh() {
+  const b = new MeshBuilder();
+  b.useMaterial(0.34, 0.72, 6);
+  for (const l of streetLamps) buildStreetLamp(b, l.x, l.z, l.dx, l.dz, l.broken);
+  return b.finish();
+}
+let lampMesh = buildLampMesh();
 const worldMesh = worldB.finish();

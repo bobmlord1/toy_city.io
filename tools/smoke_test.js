@@ -1987,6 +1987,58 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
     if (!re.test(read(file))) failures.push("Renderer VAO: " + file + " must release the mesh VAO before touching vertex attributes");
 }
 
+// ---- T-061: smashable street lamps; big solid trees ----
+{
+  // Pick a lamp on a north-south street, away from the player, and drive along the sidewalk into it.
+  const L = get(`(() => { const l = streetLamps.find(q => q.along === "z" && !q.broken && Math.abs(q.z) > 100 && Math.abs(q.x) > 100);
+    const v = controlled; v.x = l.x; v.z = l.z - 7; v.yaw = 0; v.vx = 0; v.vz = 6; v.yawRate = 0; v.grounded = true; v.y = driveSurfaceH(v.x, v.z);
+    for (const k in keys) keys[k] = false;
+    return { id: l.id, cash: cash, verts: lampMesh.count, shadowVerts: staticShadowVertices.length }; })()`);
+  run("keys.arrowup = true;", "q");
+  step(1);
+  const before = get(`Math.hypot(controlled.vx, controlled.vz)`);
+  step(90);
+  run("keys.arrowup = false;", "q");
+  const after = get(`(() => { const l = streetLamps.find(q => q.id === "${L.id}");
+    return { broken: l.broken, hidden: l.shadow.hidden, cash: cash, verts: lampMesh.count, shadowVerts: staticShadowVertices.length,
+      speed: Math.hypot(controlled.vx, controlled.vz), passed: controlled.z > l.z + 2 }; })()`);
+  if (!after.broken) failures.push("Lamps: driving into a street lamp should break it " + JSON.stringify({ L, after }));
+  if (after.cash - L.cash !== get("LAMP_SMASH_CASH")) failures.push("Lamps: a smashed lamp should pay " + get("LAMP_SMASH_CASH") + " (paid " + (after.cash - L.cash) + ")");
+  if (!(after.verts < L.verts) || !after.hidden || !(after.shadowVerts < L.shadowVerts)) failures.push("Lamps: a smashed lamp should leave only its foot and lose its shadow " + JSON.stringify({ L, after }));
+  if (!after.passed || !(after.speed > before * 0.6)) failures.push("Lamps: lamps have no physics, the car should carry on through " + JSON.stringify({ before, after }));
+  // A car rolling slower than the minimum passes without breaking it.
+  const slow = get(`(() => { const l = streetLamps.find(q => q.along === "z" && !q.broken && Math.abs(q.z) > 100 && Math.abs(q.x) > 100 && q.id !== "${L.id}");
+    const v = controlled; v.x = l.x; v.z = l.z - 3.2; v.yaw = 0; v.vx = 0; v.vz = LAMP_SMASH_MIN_SPEED * 0.5; v.grounded = true;
+    for (let i = 0; i < 30; i++) updateLampSmashes(); return { broken: l.broken }; })()`);
+  if (slow.broken) failures.push("Lamps: a lamp should not break at a crawl");
+  run("controlled.vx = controlled.vz = 0; controlled.x = -12; controlled.z = -45;", "q");
+  step(10);
+
+  // Trees: about 3x to 4x the old size, solid trunks, canopies off streets and sidewalks.
+  const T = get(`(() => {
+    const scales = sceneryTrees.map(t => t.s);
+    const bad = [];
+    for (const t of sceneryTrees) {
+      const crown = t.k * 0.82;
+      for (const line of streetLines) if (Math.abs(t.x - line) < SIDEWALK_OUTER + crown || Math.abs(t.z - line) < SIDEWALK_OUTER + crown) { bad.push("canopy over street " + t.collider.id); break; }
+      if (!buildingColliders.includes(t.collider)) bad.push("trunk not solid " + t.collider.id);
+    }
+    return { n: sceneryTrees.length, min: Math.min(...scales), max: Math.max(...scales), bad: bad.slice(0, 4), nBad: bad.length };
+  })()`);
+  if (T.n < 120) failures.push("Trees: expected well over a hundred trees, got " + T.n);
+  if (!(T.min >= 3 && T.max <= 4 && T.max - T.min > 0.8)) failures.push("Trees: scales should vary between 3x and 4x " + JSON.stringify(T));
+  if (T.nBad) failures.push("Trees: " + JSON.stringify(T.bad));
+  // Drive into a trunk: the car is stopped by it rather than passing through.
+  const tr = get(`(() => { const t = sceneryTrees[0], v = controlled;
+    v.x = t.x; v.z = t.z - 6; v.yaw = 0; v.vx = 0; v.vz = 8; v.yawRate = 0; v.grounded = true; v.y = driveSurfaceH(v.x, v.z);
+    return { x: t.x, z: t.z }; })()`);
+  step(60);
+  const through = get(`controlled.z > ${tr.z} + 1`);
+  if (through) failures.push("Trees: the car drove straight through a tree trunk");
+  run("controlled.vx = controlled.vz = 0; controlled.x = -12; controlled.z = -45;", "q");
+  step(10);
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

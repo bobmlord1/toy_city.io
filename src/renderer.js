@@ -628,6 +628,18 @@ function releaseMeshVao() {
     boundVao = null;
   }
 }
+// Free a mesh's GPU buffer and its VAOs (for meshes that get rebuilt, like the street lamps).
+function disposeMesh(mesh) {
+  if (!mesh) return;
+  if (mesh.vaos && vaoExt)
+    for (const vao of mesh.vaos.values()) {
+      if (boundVao === vao) releaseMeshVao();
+      vaoExt.deleteVertexArrayOES(vao);
+    }
+  mesh.vaos = null;
+  if (mesh.buffer) gl.deleteBuffer(mesh.buffer);
+  if (mesh.indexBuffer) gl.deleteBuffer(mesh.indexBuffer);
+}
 function setupMeshAttributes(mesh) {
   gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
   gl.enableVertexAttribArray(loc.pos);

@@ -112,6 +112,14 @@ for (const caster of staticShadowCasters) appendShadowCaster(staticShadowVertice
 const staticShadowBuffer = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, staticShadowBuffer);
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(staticShadowVertices), gl.STATIC_DRAW);
+// T-061: casters marked hidden (a smashed street lamp) are left out when the static shadows are
+// rebuilt. Rare (once per smash), so the whole buffer is simply rebuilt.
+function rebuildStaticShadows() {
+  staticShadowVertices.length = 0;
+  for (const caster of staticShadowCasters) if (!caster.hidden) appendShadowCaster(staticShadowVertices, caster);
+  gl.bindBuffer(gl.ARRAY_BUFFER, staticShadowBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(staticShadowVertices), gl.STATIC_DRAW);
+}
 const dynamicShadowBuffer = gl.createBuffer();
 const shadowLocations = shadowProgram && {
   pos: gl.getAttribLocation(shadowProgram, "aShadowPosition"),
