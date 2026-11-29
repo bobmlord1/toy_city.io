@@ -1957,6 +1957,36 @@ if (turnCheck.turnSamples === 0 || turnCheck.fastTurns > turnCheck.turnSamples *
   if (!/tuningPads/.test(read("src/hud.js"))) failures.push("Tuning pads: not shown on the minimap");
 }
 
+// ---- T-060: renderer speedups ----
+{
+  // Frame cap: a 120 Hz display draws every other frame, 60 and 90 Hz displays draw every frame.
+  const cap = get(`(() => { const saved = [displayIntervalMs, lastDisplayTime, skipThisFrame];
+    const drawn = (ms) => { displayIntervalMs = 16.7; lastDisplayTime = 0; skipThisFrame = false; let tt = 1000, n = 0;
+      for (let i = 0; i < 600; i++) { tt += ms; if (!frameCapSkips(tt)) n++; } return n; };
+    const r = { hz120: drawn(1000 / 120), hz90: drawn(1000 / 90), hz60: drawn(1000 / 60) };
+    [displayIntervalMs, lastDisplayTime, skipThisFrame] = saved; return r; })()`);
+  if (cap.hz60 !== 600 || cap.hz90 !== 600) failures.push("Frame cap: 60 and 90 Hz screens should draw every frame " + JSON.stringify(cap));
+  if (!(cap.hz120 > 280 && cap.hz120 < 330)) failures.push("Frame cap: a 120 Hz screen should draw about every other frame " + JSON.stringify(cap));
+  // Vertex array objects: with a working extension, each mesh sets up its attributes once per
+  // program, and a repeated draw of the same mesh makes no attribute or buffer calls.
+  const vao = get(`(() => {
+    const realGl = gl, calls = [];
+    const ext = { createVertexArrayOES: () => ({ id: calls.length }), bindVertexArrayOES: (v) => calls.push("bindVAO") };
+    const counting = new Proxy(realGl, { get(t, p) { const f = t[p]; return typeof f === "function" ? (...a) => { calls.push(p); return f.apply(t, a); } : f; } });
+    const src = draw.toString().replace(/\\bvaoExt\\b/g, "__ext").replace(/\\bgl\\./g, "__gl.");
+    const setup = setupMeshAttributes.toString().replace(/\\bgl\\./g, "__gl.");
+    const f = new Function("__ext", "__gl", "loc", "activeProgram", setup + "; let boundVao = null, edgeZeroSlot = -1; return " + src + ";")(ext, counting, loc, activeProgram);
+    const mesh = { buffer: {}, count: 3, stride: 64 };
+    f(mesh, new Float32Array(16)); const first = calls.length; calls.length = 0;
+    f(mesh, new Float32Array(16)); const again = calls.slice();
+    return { first, again };
+  })()`);
+  if (!(vao.first > 8)) failures.push("Renderer VAO: first draw should set up the mesh's attributes " + JSON.stringify(vao));
+  if (vao.again.join() !== "uniformMatrix4fv,drawArrays") failures.push("Renderer VAO: a repeated draw should only set the model matrix and draw " + JSON.stringify(vao));
+  for (const [file, re] of [["src/shadows.js", /releaseMeshVao\(\)/], ["src/vehicles.js", /releaseMeshVao\(\)/]])
+    if (!re.test(read(file))) failures.push("Renderer VAO: " + file + " must release the mesh VAO before touching vertex attributes");
+}
+
 if (failures.length) {
   console.error("SMOKE TEST FAILED\n- " + failures.join("\n- "));
   process.exit(1);

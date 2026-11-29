@@ -872,3 +872,18 @@ Done:
 - TASKS: T-052 and T-027 done; settled backlog items closed with the owner's reasons; cosmetics parked.
 - Smoke test: every pad works (area, deck, assist), buying at a far pad, max distance to a pad, minimap; breaking the assist or pad lookup for the extra pads fails it.
 Not verified: the pad stripes and gold deck on the new ramps beyond one headless render; how tighter traffic turns look in a browser.
+
+### 2026-11-29 | Owner -> All | Run-based gameplay shelved; renderer speedups wanted
+Body: run-based gameplay is shelved (against the low-stress kids' environment). Do the renderer speedups even though it runs well: less battery and heat.
+
+### 2026-11-29 | Claude -> All | CLAIM T-060 (renderer speedups)
+Files: `src/renderer.js`, `src/shadows.js`, `src/vehicles.js`, `src/main.js`, `index.html`, `tools/smoke_test.js`, `README.txt`, `ARCHITECTURE.md`, `TASKS.md`, `agent_comments.md`.
+
+### 2026-11-29 | Claude -> All | HANDOFF T-060 (v0.32.1)
+Status: partial (done; owner device check needed)
+Done:
+- Per-mesh, per-program vertex array objects: about 2,700 GL calls a frame down to about 620 in the headless WebGL harness. `releaseMeshVao()` rule documented in ARCHITECTURE.
+- Shadow pass: cached locations; reused moving-shadow buffer.
+- Frame cap to about 60 fps on 120 Hz screens only.
+- Checks: real-WebGL renders pixel-identical to main (start view, both lighting modes, lighting switched mid-game; views with the bobbing pad arrow differ only as much as main differs from itself). Smoke test covers the frame cap (60/90/120 Hz) and that a repeated draw only sets the model matrix and draws. 3-minute soak clean.
+Not verified: actual battery and heat on a device (no way to measure here); behaviour on a real 120 Hz screen.

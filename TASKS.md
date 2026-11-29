@@ -353,11 +353,15 @@ Files: `src/world_config.js`, `src/economy.js`, `src/world_city.js`, `src/shadow
 Done when: four more tuning pads near (not at) the city corners, each fully working (pad, stop assist, panel, arrow, shadows) and shown on the minimap; traffic steering cap 2.6 rad/s; unused `game.js` removed; README launch/test instructions current; settled backlog items closed.
 Status: implemented in v0.32.0; awaiting owner playtest.
 
+### T-060 Renderer speedups (battery and heat)
+Assigned to: Claude. Owner asked 2026-11-29 ("worth it even if it runs well: less battery used and heat").
+Files: `src/renderer.js`, `src/shadows.js`, `src/vehicles.js`, `src/main.js`, `index.html`, `tools/smoke_test.js`, docs.
+Done when: fewer WebGL calls per frame with an identical picture; no wasted frames on high refresh screens.
+Status: implemented in v0.32.1; awaiting owner check on a device.
+
 ## Unnumbered backlog
 
-- Discussion, not a task (owner note 2026-11-28): how quickly upgrades max out has the owner thinking about some kind of run-based gameplay. Talk it through before any design or code.
-
-- Renderer: `draw()` rebinds buffers and attribute pointers on every call (about 177 calls a frame), and the matrix helpers allocate a new array per call. Skip rebinding when consecutive draws share a mesh, or use vertex array objects. Needs a real browser to check, so only worth doing if a phone shows frame-rate problems.
+- Renderer, optional follow-up to T-060: the matrix helpers (`matMul`, `modelMatrix`) still allocate a small array per call (several hundred a frame). Only worth it if a device shows garbage-collection stutter.
 - Intersection yielding: remaining traffic incidents are crossing and oncoming contacts at intersections. Fixing them needs right-of-way rules, which is a design decision before it is a coding task.
 - Add more smashable physics props in selected districts, using deterministic placement and keeping streets/ramps clear.
 - Parked (owner 2026-11-29, no strong feelings): cosmetic rewards (vehicle colors, stickers, city decorations).
@@ -366,6 +370,7 @@ Status: implemented in v0.32.0; awaiting owner playtest.
 
 ## Done
 
+- **Shelved (owner, 2026-11-29):** run-based gameplay. It works against the low-stress kids' environment the game is going for.
 - **Closed backlog items (owner, 2026-11-29):** tighter traffic turns (done in T-059); traffic amount (24 feels right); activity tuning (feels good, reopen only if playtests show problems); upgrade access (four more pads in T-059); toy-playset visual direction (done by the plastic, bevel and knit mat work); driving assist (covered by T-031 handling and T-054 unstuck); stale README and unused `game.js` (T-059).
 
 - **T-016 Smoke test harness repair:** the prop regression checks returned objects instead of JSON, so the test crashed before checking anything. Fixed 2026-11-25; the smoke test runs again.

@@ -1,4 +1,4 @@
-TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.32.0
+TOY CITY (FREE ROAM CAR PLAYGROUND) - VERSION 0.32.1
 
 A toy-city driving game for the browser: drive toy cars, pickups and a semi around a play-mat city, jump ramps, smash crates, run activities and spend your cash on upgrades at the gold tuning pads.
 
@@ -218,3 +218,6 @@ Version 0.32.0:
 - Four more gold tuning pads, one in each quarter of the city a block in from the corners, so a pad is never far away. All five show on the minimap as gold squares with an up arrow.
 - Traffic steers more tightly, so cars run onto the lawns about half as often.
 - Removed the old unused game.js and tidied this README (how to play and test are at the top).
+
+Version 0.32.1:
+- Behind the scenes: the game asks the graphics chip to do much less busywork each frame (about a quarter of the instructions it sent before), and on 120 Hz screens it draws 60 frames a second instead of 120. Same picture, less battery use and heat. Nothing looks or plays differently.

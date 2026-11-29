@@ -113,6 +113,15 @@ const staticShadowBuffer = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, staticShadowBuffer);
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(staticShadowVertices), gl.STATIC_DRAW);
 const dynamicShadowBuffer = gl.createBuffer();
+const shadowLocations = shadowProgram && {
+  pos: gl.getAttribLocation(shadowProgram, "aShadowPosition"),
+  alpha: gl.getAttribLocation(shadowProgram, "aShadowAlpha"),
+  shadowVP: gl.getUniformLocation(shadowProgram, "uShadowViewProj"),
+};
+// T-060: the moving shadows reuse one typed array and one GPU buffer that only grow, instead of
+// a new array and a new GPU allocation every frame.
+let dynamicShadowData = new Float32Array(0),
+  dynamicShadowCapacity = 0;
 function appendVehicleShadow(out, v) {
   const semi = v.type === "semi";
   appendShadowCaster(out, {
@@ -166,10 +175,9 @@ function drawShadows(vp) {
       height: 1.5,
       alpha: 0.24,
     });
+  releaseMeshVao(); // the shadow attributes below go on the default vertex array, not a mesh's
   gl.useProgram(shadowProgram);
-  const pos = gl.getAttribLocation(shadowProgram, "aShadowPosition"),
-    alpha = gl.getAttribLocation(shadowProgram, "aShadowAlpha"),
-    shadowVP = gl.getUniformLocation(shadowProgram, "uShadowViewProj");
+  const { pos, alpha, shadowVP } = shadowLocations;
   gl.uniformMatrix4fv(shadowVP, false, vp);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -186,7 +194,12 @@ function drawShadows(vp) {
   drawShadowBuffer(staticShadowBuffer, staticShadowVertices.length / 4);
   if (dynamic.length) {
     gl.bindBuffer(gl.ARRAY_BUFFER, dynamicShadowBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dynamic), gl.DYNAMIC_DRAW);
+    if (dynamic.length > dynamicShadowData.length) dynamicShadowData = new Float32Array(Math.ceil(dynamic.length * 1.5));
+    dynamicShadowData.set(dynamic);
+    if (dynamicShadowData.length > dynamicShadowCapacity) {
+      gl.bufferData(gl.ARRAY_BUFFER, dynamicShadowData, gl.DYNAMIC_DRAW);
+      dynamicShadowCapacity = dynamicShadowData.length;
+    } else gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynamicShadowData.subarray(0, dynamic.length));
     drawShadowBuffer(dynamicShadowBuffer, dynamic.length / 4);
   }
   gl.depthMask(true);
