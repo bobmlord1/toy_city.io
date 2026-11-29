@@ -378,7 +378,13 @@ Status: done (owner 2026-11-29). The iPhone's real problem turned out to be a sa
 Assigned to: Claude. Owner asked 2026-11-29: the child's iPhone was stuck in the desktop layout; the override was only ever for testing.
 Files: `index.html`, `src/input.js`, `tools/smoke_test.js`, docs.
 Done when: no layout button; layout always chosen from the device; any saved choice cleared.
-Status: implemented in v1.0.2; awaiting owner check.
+Status: implemented in v1.0.2; its rollout hit a stale-cache start error, fixed in T-064.
+
+### T-064 Stale cached scripts after updates; remove the start message
+Assigned to: Claude. Owner reported 2026-11-29: "game could not start: null is not an object evaluating startbtn.disabled" after v1.0.2; also asked to remove the "Your car is ready" message.
+Files: `index.html`, `src/core.js`, `tools/smoke_test.js`, docs.
+Done when: scripts are fetched fresh for each version; the first error is what shows; no start message.
+Status: implemented in v1.0.3; awaiting owner check.
 
 ## Unnumbered backlog
 

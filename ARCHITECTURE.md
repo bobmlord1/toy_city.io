@@ -206,6 +206,10 @@ The three starting vehicles are tuned to feel different, measured with `node too
 - Random map layouts were dropped by the owner (2026-11-28); the map stays hand-made. The registries are for adding things easily.
 - **Street lamps** (T-056, `world_city.js`): one per side of every block of every street, staggered, a quarter block in from each junction. The pole stands on the outer part of the sidewalk and the arm (`LAMP_REACH`) reaches toward the road so the head hangs over the curb. Placed through the grid (skipped inside ramps or buildings), claimed as `lamp`, listed in `streetLamps`. Not solid on purpose.
 
+## Versioned file loading (T-064)
+
+The loader in `index.html` reads `GAME_VERSION` from the page title (`Toy City · v1.0.3`) and requests every script and the vehicle model files with `?v=GAME_VERSION`. **Bumping the version in the title is what makes browsers fetch new files after an update**, so bump it with every release (the smoke test checks the title holds a version and that no fixed `?v=` tag is used). The old fixed `?v=0.22.1` let Safari run a cached `input.js` against a newer `index.html` (owner's iPhone after v1.0.2: "null is not an object evaluating startbtn.disabled"). `showFatalError` now keeps the first error on screen and sets `TOY_CITY_FATAL` so the loader stops.
+
 ## HUD layout (T-063)
 
 `setHudProfile()` in `input.js` picks the layout on load and on every resize: `hud-mobile` for a coarse pointer or a viewport up to 760 px wide, otherwise `hud-desktop`. There is no manual override any more (the old AUTO/DESKTOP/MOBILE button and its `toyCityHudMode` localStorage key were removed; the key is deleted on load so no device stays stuck).
