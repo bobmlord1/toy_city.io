@@ -901,3 +901,6 @@ Done:
 - Trees: 3x to 4x by index, solid trunks, canopy shadows, canopies off streets/sidewalks/buildings/ramps/rocks; trees on activity spots cleared after activities load; event lawn sites avoid trees. About 170 trees now (bigger canopies need more room).
 - Smoke test: lamp breaks and pays $5, mesh and shadow update, car carries on; no break at a crawl; tree count, scale range, canopies off streets, trunks solid, car cannot drive through a trunk. Deliberate breakages fail it. 4-minute soak clean (no hard stuck); traffic report: no cars stuck off road.
 Not verified: a lamp breaking on screen (headless renders only caught the approach); how the bigger trees feel to drive around on a phone.
+
+### 2026-11-29 | Owner -> All | Playtest: everything confirmed; game at a satisfying place
+Body: all recent changes tested, including two Rival events (now confirmed). Lamps are prominent enough to pull players into exploring and feel particularly good to smash. The core loop is satisfying (owner kept playing past what testing needed). Only worry: how quickly a player sees everything; owner is wary of growing the scope and considers the game at a satisfactory place. Marked T-047, T-059, T-060, T-061 done.
