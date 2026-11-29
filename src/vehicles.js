@@ -45,6 +45,7 @@ function createIndexedVehicleMesh(desc, tint = [1, 1, 1]) {
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   const indexBuffer = gl.createBuffer();
+  releaseMeshVao(); // binding an index buffer would otherwise change the bound mesh's VAO
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
   return {

@@ -610,7 +610,25 @@ function modelMatrix(x, y, z, yaw, scale = 1, pitch = 0, roll = 0) {
     1,
   ]);
 }
-function draw(mesh, model, vp, camera) {
+// T-060 renderer speedups (less battery and heat). Each mesh records its vertex layout once in a
+// vertex array object (OES_vertex_array_object, in practically every WebGL1 browser), so a draw is
+// one bind plus the model matrix instead of about fifteen calls. Layouts depend on the program's
+// attribute slots, so each mesh keeps one VAO per program. A VAO stays bound between draws of the
+// same mesh; any other code that sets up vertex attributes or binds an index buffer must call
+// releaseMeshVao() first (shadows.js and the vehicle loader do), or it would change the VAO.
+const vaoExt = (() => {
+  const ext = gl.getExtension("OES_vertex_array_object");
+  return ext && typeof ext.createVertexArrayOES === "function" ? ext : null;
+})();
+let boundVao = null;
+let edgeZeroSlot = -1; // attribute slot whose constant value is already (0, 0, 0, 0)
+function releaseMeshVao() {
+  if (boundVao) {
+    vaoExt.bindVertexArrayOES(null);
+    boundVao = null;
+  }
+}
+function setupMeshAttributes(mesh) {
   gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
   gl.enableVertexAttribArray(loc.pos);
   gl.enableVertexAttribArray(loc.norm);
@@ -625,18 +643,34 @@ function draw(mesh, model, vp, camera) {
     if (stride >= 64) {
       gl.enableVertexAttribArray(loc.edge);
       gl.vertexAttribPointer(loc.edge, 4, gl.FLOAT, false, stride, 48);
-    } else {
-      gl.disableVertexAttribArray(loc.edge);
-      gl.vertexAttrib4f(loc.edge, 0, 0, 0, 0); // no edge data: no bevel
+    } else gl.disableVertexAttribArray(loc.edge);
+  }
+  if (mesh.indexBuffer) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indexBuffer);
+}
+function draw(mesh, model, vp, camera) {
+  if (vaoExt) {
+    if (!mesh.vaos) mesh.vaos = new Map();
+    let vao = mesh.vaos.get(activeProgram);
+    if (!vao) {
+      vao = vaoExt.createVertexArrayOES();
+      vaoExt.bindVertexArrayOES(vao);
+      boundVao = vao;
+      setupMeshAttributes(mesh);
+      mesh.vaos.set(activeProgram, vao);
+    } else if (boundVao !== vao) {
+      vaoExt.bindVertexArrayOES(vao);
+      boundVao = vao;
     }
+  } else setupMeshAttributes(mesh);
+  // A disabled edge attribute reads its constant value (not part of the VAO): keep it at zero
+  // (no bevel) for meshes without edge data.
+  if (loc.edge >= 0 && (mesh.stride || 48) < 64 && edgeZeroSlot !== loc.edge) {
+    gl.vertexAttrib4f(loc.edge, 0, 0, 0, 0);
+    edgeZeroSlot = loc.edge;
   }
   gl.uniformMatrix4fv(loc.model, false, model);
-  if (mesh.indexBuffer) {
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indexBuffer);
-    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
-  } else {
-    gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
-  }
+  if (mesh.indexBuffer) gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  else gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
 }
 function translationMatrix(x, y, z) {
   return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
