@@ -166,7 +166,7 @@ Files: vehicle handling/configuration files and tests as required, `TASKS.md`.
 Why: Make current vehicles feel distinct through their existing handling, weight, acceleration, traction, braking and impact behavior.
 Done when: owner can identify meaningful handling differences between current vehicles in play; tuning is regression-tested and remains fun/controllable on keyboard and touch.
 Notes: Tune existing vehicles only; no new vehicle fleet in this task.
-Status: implemented in v0.29.0 (Claude, 2026-11-28), measured with tools/handling_report.js; awaiting owner playtest.
+Status: done. Owner confirmed after playtest on 2026-11-28.
 
 ### T-032 Dr. BadDude event presentation
 Assigned to: ChatGPT (design/assets); Claude (integration), with owner approval.
@@ -309,14 +309,14 @@ Status: done. Owner approved after playtest on 2026-11-28 (music good, mix good 
 Assigned to: Claude. Owner asked 2026-11-28 (owner and a new playtester on an iPhone 16e).
 Files: `index.html`, `src/start_screen.js`, `src/feedback.js`, `src/backyard.js`, `src/world_config.js`, `src/world_city.js`, `src/economy.js`, `src/shadows.js`, `src/camera_render.js`, `tools/smoke_test.js`, docs.
 Done when: on phones the start card does not hide the vehicle; the cash total is never cut off; the house has padded windows and a front door and stands in front of the fence; the tuning ramp clears the sidewalk and a floating arrow marks the pad.
-Status: implemented in v0.28.1; awaiting owner playtest.
+Status: done. Owner confirmed after playtest on 2026-11-28.
 
 ### T-054 Get-unstuck button
 Assigned to: Claude. Owner asked 2026-11-28.
 Files: `src/unstuck.js` (new), `index.html`, `src/main.js`, `src/input.js`, `tools/smoke_test.js`, docs.
 Why: a young driver can wedge the car against buildings or props with no quick way out.
 Done when: a button appears only after the car has not moved for several seconds while the player tries to drive; pressing it (or R) puts the car back on the nearest clear road, facing along it; it never shows during normal driving.
-Status: implemented in v0.29.0; awaiting owner playtest.
+Status: done. Owner confirmed after playtest on 2026-11-28.
 
 ### T-055 Data-driven map, phase 1
 Assigned to: Claude. Owner asked 2026-11-28 ("let's do phase 1, the randomization can be deferred").
@@ -330,20 +330,20 @@ Assigned to: Claude. Owner asked 2026-11-28 ("street lights can appear in the mi
 Files: `src/world_city.js`, `tools/smoke_test.js`, docs.
 Why: the old lamps lined a crossroad at x = 6 that no longer exists, so they stood in the grass.
 Done when: every lamp stands on a sidewalk beside a road with its arm and light reaching over the road, none at junctions, in buildings or ramps.
-Status: implemented in v0.30.1; awaiting owner playtest.
+Status: done. Owner confirmed after playtest on 2026-11-28.
 
 ### T-057 Pillow hills and per-pixel haze
 Assigned to: Claude. Owner asked 2026-11-28 after seeing a local mockup ("go ahead and do that with the haze fix and keep the hills data driven").
 Files: `src/world_config.js`, `src/world_streets.js`, `src/camera_render.js`, `src/renderer.js`, `index.html`, `tools/smoke_test.js`, docs.
 Why: first step toward verticality (raised decks, rooftops or a bridge may follow after playtest).
 Done when: hills are one-line data entries; cars, props, trees and shadows follow them; the camera never sinks into one; the lawn and hills shade the same with no seam.
-Status: implemented in v0.31.0; awaiting owner playtest.
+Status: done. Owner confirmed after playtest on 2026-11-28.
 
 ### T-058 Semi camera, trailer hops, lamp flicker
 Assigned to: Claude. Owner asked 2026-11-28 after playtesting with the semi.
 Files: `src/camera_render.js`, `src/vehicles.js`, `src/collisions.js`, `src/world_city.js`, `index.html`, `tools/smoke_test.js`, docs.
 Done when: the semi's chase camera shows the whole rig; Super Springs hops lift the trailer with the cab; no flicker on the lamp poles.
-Status: implemented in v0.31.1; awaiting owner playtest.
+Status: done. Owner confirmed after playtest on 2026-11-28.
 
 ## Unnumbered backlog
 
