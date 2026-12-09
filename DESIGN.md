@@ -1,153 +1,111 @@
 # DESIGN
 
-Owner of this file: the design agent (currently ChatGPT). Engineering reads it, and only edits it to flag a conflict in `agent_comments.md`.
+Owner of this file: ChatGPT (design). The project owner has final authority over product direction and canon. Engineering may flag conflicts in `agent_comments.md`; do not silently change approved design.
 
-## Vision
+## Product vision
 
-A small, colorful toy city a young child can drive around in. The player mostly wants to roam an open world and complete simple activities. This is a toy first and a game second.
+Toy City is a small, colorful, browser-based 3D driving playground for a young child. The player can freely explore a toy city, drive different vehicles, smash playful objects, try optional activities and encounter occasional surprises.
 
-The visual identity is **die-cast cars on a molded-plastic playset**: glossy toy paint, chunky proportions, colorful modular scenery and playful physics. It should feel like a physical toy world, not a realistic driving simulator or a literal LEGO clone.
+**A toy first and a game second.** The world should feel like die-cast vehicles driving across a molded-plastic playset: glossy toy paint, chunky proportions, colorful modular scenery, forgiving collisions and playful physical responses. It is not a realistic driving simulator or a literal LEGO clone.
 
-## Audience
+## Audience and platforms
 
-- A young child, with a parent often nearby.
-- Desktop keyboard and mobile touch are both supported. The HUD auto-selects a desktop/mobile profile with a persistent manual override; the child's most-used device is still unconfirmed.
+- Primary audience: a young child, with a parent often nearby.
+- Desktop keyboard and mobile touch are supported.
+- The HUD profile is selected automatically from device/input capabilities and viewport size. There is no manual desktop/mobile override.
+- The primary device is not formally confirmed; both supported input modes should remain usable.
 
-## Principles
+## Product principles
 
-1. **Toy aesthetic.** Chunky shapes, bright saturated colors, glossy plastic and molded playset construction. Keep the visual language consistent across cars, buildings, trees, roads and props.
-2. **Open world.** No loading screens, no walls, no forced route. The whole city is always available.
-3. **No way to lose.** No timers, fail states, game over or punishment. Activities wait forever and can be ignored.
-4. **Forgiving controls.** Cars should be hard to get stuck and easy to steer. Big targets, generous collision, easy recovery.
-5. **Big, immediate feedback.** Every action gets a visible reward (color, motion, a number popping up). Sound later.
-6. **Few words.** Prefer icons, colors and arrows over text. A child may not read well yet.
-7. **Short loops.** A simple activity should usually take about 30–90 seconds, but there is no time limit.
-8. **Safe.** No ads, tracking, external links, chat or real-money features.
+1. **Toy aesthetic:** chunky shapes, bright saturated colors, glossy plastic and molded playset construction.
+2. **Open exploration:** the city is available without loading screens, forced routes or mission gates.
+3. **No way to lose:** no game over, lives, penalties or failure states. Ordinary activities have no timer and can be ignored or skipped.
+4. **Forgiving controls:** vehicles should be easy to steer and recover; collisions and targets should feel generous.
+5. **Immediate feedback:** actions should have clear visual, motion, cash or audio feedback.
+6. **Few words:** prefer icons, colors, markers and short labels over reading-heavy instructions.
+7. **Short optional loops:** activities should be easy to understand and finish quickly, without time pressure.
+8. **Child-safe by default:** no ads, tracking, chat, external links or real-money features.
 
-## Interface design direction (T-012 — owner-approved design phase)
+## Visual identity
 
-The HUD should feel like a **molded toy dashboard**: playful, chunky and integrated with the die-cast / molded-plastic toy world. It should be less like a realistic car instrument cluster and more like a friendly control console on a toy vehicle or playset. Keep it calm and compact rather than turning it into a collection of arcade panels.
+- **World:** a city built as a toy playset on a knitted grass mat, surrounded by a backyard with lawn, fence, house, trees, flowers, shrubs and a sandbox.
+- **Vehicles and objects:** glossy, brightly colored molded toys with chunky proportions and soft bevels.
+- **Ground and roads:** satin/matte play surfaces; the knitted grass texture should read as fabric rather than shiny plastic.
+- **Lighting:** clear sunlit and shaded faces, saturated colors and restrained highlights. Simple and advanced lighting modes should preserve the same overall color identity.
+- **Interface:** a compact molded-toy dashboard using the approved petrol, teal, ivory, aqua, yellow, coral and green palette. Keep information child-readable and avoid clutter.
 
-### Design tokens (approved palette and initial specification)
+## Current play experience
 
-| Token | Value | Use |
-|---|---|---|
-| Deep petrol | `#152A34` | Main HUD surface |
-| Raised teal | `#203D48` | Secondary surface / selected control |
-| Warm ivory | `#F4F1E8` | Primary text and high-contrast symbols |
-| Blue-grey | `#AFC2C8` | Secondary text and quiet map detail |
-| Aqua | `#72D2DC` | Interactive / selected / player-navigation accent |
-| Warm yellow | `#F4CF59` | Objective, reward and upgrade accent |
-| Soft coral | `#F28F73` | Impact, warning and destructive action |
-| Soft green | `#8BC99B` | Completion and success |
+### Free roam and vehicles
 
-Use a 4 px spacing base (4, 8, 12, 16, 24 px), three shared corner radii (8, 12, 18 px), and a single subtle 1 px light border. Keep typography to a small scale: 11–12 px secondary labels, 14 px standard controls, 18 px section values and 26–30 px primary speed. Use sentence case; reserve all-caps for very short status abbreviations. Prefer mostly opaque surfaces over heavy backdrop blur so mobile controls stay crisp and inexpensive to composite.
+- The player chooses a compact car, pickup or semi with trailer on the start screen.
+- The vehicles have meaningfully different speed, turning and strength characteristics.
+- Twenty-four persistent traffic vehicles (12 compact cars and 12 pickups) move through the city using the connected street grid.
+- The city includes ramps, five tuning pads, smashable crates and barrels, smashable street lamps, large solid trees and raised pillow-like lawn hills.
+- The player can leave a vehicle, walk around, enter vehicles and recover a stuck vehicle.
 
-### Visual language
-- **Toy-like, not realistic:** use chunky, friendly proportions, rounded molded edges, raised plastic-like bezels and simple high-contrast symbols. Avoid realistic dials, dense instrument markings, metallic cockpit styling and tiny decorative details.
-- **Surfaces:** deep petrol/navy panels with restrained translucency, soft edge highlights and minimal shadow. Avoid strong neon glows, stacked borders and decorative gradients.
-- **Typography:** use the existing readable system sans-serif. Large, tabular numerals for speed and cash; short labels; muted secondary text.
-- **Shapes:** one consistent family of rounded rectangles and circular controls, with a small spacing/radius scale reused everywhere. All buttons should feel like parts of the same toy dashboard.
-- **Palette:** use the approved colors semantically, not decoratively. Aqua marks interaction/player navigation; yellow marks objectives/rewards/upgrades; coral marks warnings/impact; green marks success.
+### Optional activities
 
-### Dashboard placement and hierarchy
-- Use one compact dashboard centered along the **top/overhead edge** of the play area. Keep the lower screen clear because thumbs naturally rest there during mobile play.
-- Integrate the minimap into the center of this dashboard; it is the visual anchor, not a separate floating panel.
-- Arrange only essential readouts around it: speed, current vehicle and cash. Integrate boost status rather than giving it a permanent standalone panel.
-- Keep the same dashboard and map visible across all views and modes, including driving, on-foot play and camera/view changes.
-- Activity details appear only when relevant. Tuning controls appear only at the tuning pad. Enter/exit appears only when an interaction is possible. Help and secondary actions stay contextual.
-- Prefer symbols and very short labels over sentences. Never require reading a paragraph while driving.
+Activities are invitations, not mandatory missions.
 
-### Minimap: player-relative toy diorama
-- Use a **tilted / oblique miniature-playset view** with a restrained tilt-shift toy-diorama feel. Keep markers crisp; do not blur important information for a photographic depth-of-field effect.
-- Rotate the map with the player's heading so the direction the player is travelling always points toward the top of the map. Do not use the previous north-up orientation or a permanent N marker.
-- Keep the player marker prominent and centered or near-centered. Show only the player and relevant activity/objective markers. A very quiet, simplified road pattern may remain as spatial context, but omit traffic icons, individual buildings, rocks, ordinary props and other background clutter.
-- Use large, distinct, icon-led objective markers with the approved semantic colors. Make current/next objective state obvious at a glance.
-- Keep the minimap present in every view, including when walking or when no objective is active. When there is no active objective, show the player and only relevant available activity cues rather than filling the map with world detail.
-- Cache the simplified map backdrop. Update player position/orientation and objective markers dynamically; do not redraw every city object each frame.
-- Any optional map expansion should enlarge the integrated map in place and preserve the dashboard relationship, rather than opening an unrelated full-screen map by default.
+- The activity board displays three start pads at a time: one delivery, one smash-target activity and one stunt jump.
+- Driving onto a pad starts that activity. Nothing is automatically assigned.
+- Only one activity runs at a time. The player can skip it at any time without penalty.
+- Deliveries involve collecting and dropping off a package; smash activities require breaking marked props; stunt activities reward a sufficiently long jump from the marked ramp.
+- Activities have no countdown or fail state. Completion pays cash once and provides feedback.
 
-### Desktop and mobile profiles
-- Design separate desktop and mobile HUD arrangements; do not simply scale one layout down.
-- In automatic mode, infer the layout from primary pointer capability and viewport dimensions. Prefer capability/responsive detection rather than user-agent string sniffing.
-- Provide a user-accessible override with three modes: **Auto / Desktop / Mobile**. A manual choice must take precedence over detection and persist across reloads. This covers hybrid devices and cases where detection chooses incorrectly.
-- Desktop keeps keyboard support and uses the top-center dashboard with a roomier layout. Keyboard help belongs in a small temporary help overlay, not permanently across the play area.
-- Mobile keeps the same top-center dashboard but uses a more compact arrangement and leaves the bottom of the screen open for touch interaction.
+### Toybox Events
 
-### Mobile driving controls
-- Use an **invisible, floating swipe stick** on the lower-left / left-side play area. The initial touch establishes the stick's origin; finger displacement controls steering and forward/reverse movement. Do not draw a permanent joystick base or knob.
-- Releasing the touch returns the stick to neutral. Support simultaneous touches so the player can steer while pressing a right-side button.
-- Put **brake**, **boost** and the contextual **enter/exit** action in a consistent icon-button cluster at the bottom right. Show enter when near a usable vehicle and exit while inside one; use one contextual enter/exit button rather than two permanent buttons.
-- The stick and buttons must have forgiving hit areas and avoid overlapping the top dashboard. The control buttons should share the dashboard's molded-plastic shape language and remain visually distinct from the driving scene.
-- On-foot movement uses the same invisible stick. Only show vehicle-specific actions when they apply.
-- Because the stick is invisible, allow a brief, optional first-use swipe cue; it should fade quickly and never become a permanent instructional panel.
+Occasional, optional events are associated with Dr. BadDude, an overconfident inventor whose experiments create unexpected city-wide situations. Events run alongside free roam and the activity system; they do not cancel an activity or punish the player for ignoring them. At most one event runs at a time, and the draw pool includes a no-event result.
 
-### Shared behavior and implementation constraints
-- Desktop keyboard and mobile touch must both remain fully supported, regardless of the selected HUD profile.
-- Keep controls icon-first and child-readable. Do not introduce long labels, paragraphs, or a full GPS route system as part of the HUD redesign.
-- Preserve the existing game systems and keep the implementation incremental. The owner authorized implementation on 2026-11-25. The first pass is on `feature/t012-molded-dashboard`; treat this specification as the acceptance criteria for review and playtesting.
+The implemented event set is:
 
-## Current state (v0.16.1 HUD refinement branch)
+1. **City Under Attack:** smash a giant, lightly pushed toy creature. Three size/health tiers are supported.
+2. **Tuning Ray:** drive through a road gate to receive a temporary vehicle effect: Soap Tires, Super Springs, Turbo Overload or Boing Bumpers.
+3. **Reward Ring:** drive through a golden ring to receive a permanent random upgrade for the current vehicle.
+4. **Treasure:** find and smash a one-hit treasure chest for a special cash reward.
+5. **Rival:** collide with a marked traffic vehicle enough times before the event expires.
 
-- Drive a compact car, pickup truck or semi with trailer around a flat 4x4 city. Walk on foot and swap vehicles. The AI traffic fleet uses compact cars and pickups; semis remain player-driven for now.
-- Twenty-four persistent AI traffic vehicles start on varied road segments: 12 compact cars and 12 pickup trucks. They share the connected-grid controller and choose to continue, turn left or turn right, travelling between all four city quadrants.
-- Traffic starts and route choices use seeded randomness: varied but repeatable between runs. Pickup trucks have four paint variants and larger collision footprints. v0.15.2 adds varied traffic speeds, speed matching behind slower vehicles and reduced route preference for a slower leader's chosen exit when a car remains held back.
-- One optional delivery activity is available at a time. The player can ignore or skip it without penalty; completing it pays predictable cash and offers another activity.
-- Cash comes from delivery payouts plus incidental crash and airtime rewards. It buys top-speed, acceleration and impact upgrades at the tuning pad.
-- The owner confirmed the upgrade-ramp side-wall and ramp-shadow fixes look right in a real browser.
-- T-012 first implementation pass: top-center molded dashboard, integrated player-relative tilted objective map, Auto/Desktop/Mobile profile selector, invisible mobile swipe steering and bottom-right brake/boost/contextual enter-exit controls. This is on a feature branch and has not yet passed owner browser/touch playtesting.
+Events disappear quietly when their time expires. They reuse existing driving, collision, prop, upgrade and reward systems rather than introducing enemy AI or a combat system.
 
-## Approved gameplay loop (T-001 — approved 2026-11-24)
+## Progression and rewards
 
-The goal system adds direction and rewards without turning the sandbox into a mandatory mission game.
+- Cash comes from optional activity payouts and incidental sandbox play such as smashing props, collisions and airtime.
+- Cash purchases top-speed, acceleration and impact upgrades at tuning pads.
+- The Reward Ring grants a permanent random vehicle upgrade.
+- Rewards should be clear and satisfying without making grinding or optimization necessary.
+- Cosmetic unlocks remain a parked idea, not a committed feature.
 
-**Core loop:** free driving and exploration → optionally try a short activity → follow a clear visual marker → complete a simple action → receive an immediate cash payout and celebration → spend cash on vehicle upgrades → return to free driving.
+## Interface and controls
 
-- Activities are suggestions, not obligations. The player can ignore one, drive elsewhere, or stop at any time.
-- No countdowns, lives, fail states, penalties, or forced route.
-- Keep at most one activity active at a time in v1. After completion, offer another; do not interrupt free-roam play to force acceptance.
-- A completed activity pays once. Leaving its area must not silently fail it or remove earned cash.
-- The first version uses fixed, hand-authored locations and existing world objects. No procedural mission generation in v1.
+- The HUD presents the current vehicle, speed, cash, minimap and relevant activity/event information.
+- The minimap is fixed to the world orientation; the player vehicle marker rotates with vehicle heading. Do not use a counter-rotating, heading-up map.
+- Activity and event markers should be distinct, legible and useful without filling the map with ordinary world clutter.
+- Desktop keyboard controls and mobile touch controls must both remain supported.
+- Mobile steering is proportional rather than on/off. Touch controls should have forgiving hit areas and remain clear of essential HUD information.
+- The device chooses the desktop or mobile HUD automatically. Do not reintroduce a manual layout selector without owner approval.
 
-### First three approved activity types
+## Scope and change policy
 
-1. **Delivery — pick up and drop off.** Drive to a pickup beacon, activate the pickup, then drive to a marked destination. Use existing buildings/yard locations as endpoints. For v1, the package can be represented by a simple icon or small visual attachment; do not build a cargo physics system.
-2. **Smash targets — find and break marked props.** Break a small set of designated crates/barrels already supported by the prop system. Mark only the target props, count progress visibly, and pay when all targets are broken. Do not require crashing into traffic or buildings.
-3. **Stunt jump — use a marked ramp and land.** Drive over a marked stunt ramp, achieve a modest airtime threshold, and land. Reuse the current ramp detection and airtime state rather than creating a new stunt physics system.
+- The owner declares the first complete release at v1.0.0 (2026-11-29); v1.0.3 is the current repository release baseline.
+- Core gameplay is considered complete. Future work should be driven by observing what the child returns to, ignores, struggles with or asks for.
+- Prefer small discoveries or targeted usability fixes over adding new systems. If the city ever feels too quickly explored, consider hidden toys, rare props or a secret ramp before expanding mechanics.
+- Run-based gameplay was explicitly shelved because it conflicts with the intended low-stress play experience.
+- Procedural/random map generation was dropped; the current authored city should remain stable.
+- Architectural changes and new gameplay systems require the project owner's approval.
 
-These activities exercise navigation, destructible props, and ramps/airtime.
+## Open design follow-ups
 
-### Guidance and feedback
+- The child's most-used input device is not formally recorded. This does not block the current design because keyboard and touch are both supported.
+- Continue real-device keyboard/touch usability checks and address only demonstrated problems.
+- Additional backyard scenery and cosmetic rewards are parked; do not implement without a new owner request.
 
-- Use a bright, high-contrast 3D beacon/marker at the current target and a corresponding minimap marker.
-- For delivery, clearly distinguish pickup and drop-off states/colors.
-- Keep the HUD instruction very short, with an icon where practical (package, crate, ramp).
-- Show clear completion feedback and the payout immediately. Do not rely on text alone.
-- Avoid a full GPS route/pathfinding system in v1. A visible beacon plus minimap marker is enough.
+## Decision record
 
-### Reward and crash-economy decisions
-
-- **Activity payouts are the predictable, primary way to earn upgrade cash.**
-- Start playtesting with approximate payouts of $75–$150 depending on activity length/effort. These are tuning values, not final balance. Aim for one or two short activities to afford an early upgrade.
-- Keep existing crash/airtime rewards as incidental sandbox bonuses. Do not remove or redesign the crash-for-cash loop in the first objective milestone; it can be rebalanced after activity payouts are tested.
-- Never deduct cash for collisions, abandoned activities, or failed attempts. There is no failed attempt state.
-- Cosmetic unlocks (vehicle colors, stickers, decorations) are a possible later reward, not a v1 requirement.
-
-## Open questions
-
-1. Confirm the child's primary input device (keyboard, touch, or controller). This affects how an activity is started and how much HUD space is available.
-
-## Decision log
-
-- 2026-11-23: Project goals are only "toy-like aesthetic" and "open world". Everything else is open.
-- 2026-11-24: Approved optional delivery, marked-prop smash, and stunt-jump activities; visual beacon plus minimap guidance; activity payouts of approximately $75–$150 as primary predictable income; retain crash/airtime cash as incidental bonuses. No timers, failure states, penalties, or forced participation. T-002 authorized.
-- 2026-11-24: Owner playtest of v0.13.0 found that fixed district loops did not produce visible traffic moving through the wider street grid. T-007 replaces closed loops with simple intersection decisions and seeded, varied starting road segments.
-- 2026-11-24: The owner reported that the city still felt empty after T-007 and requested 12 additional trucks plus six semis. T-008 adds 12 AI pickups using the same seeded grid controller (24 traffic vehicles total); moving AI semis are deferred until the route planner handles tractor-trailer swept clearance.
-- 2026-11-25: The owner approved the T-012 palette and dashboard direction, moved the dashboard to the top-center, chose a toy-like interface, and initially chose a player-relative tilted map with invisible swipe-stick mobile controls. Desktop/mobile profiles should be detected automatically with a manual override.
-- 2026-11-25: After seeing the heading-up map in play, the owner found its counter-rotating street grid disorienting. T-012 refinement switches to a fixed world-oriented street map with a vehicle marker that rotates with the car. The map's horizontal axis is aligned with the chase-camera view so the marker and objective bearings match the left/right direction seen in play.
-- 2026-11-25: The owner asked to move the PBR lighting selector from the driving HUD to the startup screen, and to make the HUD more distinctive by using the approved aqua, yellow, coral and green accents more strongly. T-012 refinement adds a compact digital speed readout in a ring gauge and uses stronger molded-plastic color blocking.
-
-
-### 2026-11-25 HUD layout refinement
-- The compact dashboard keeps the minimap and active objective details side by side in its center section, rather than stacking the objective strip above the map. Give the map the first/left column and the objective text plus SKIP action the second/right column.
-- Keep the overall dashboard short; use distinct desktop/mobile proportions so the map remains legible on a phone. The objective column remains reserved when no activity is active.
+- **2026-11-23:** Initial goals: toy-like aesthetic and open world.
+- **2026-11-24:** Approved optional delivery, marked-prop smash and stunt-jump activities; no timers, failure states, penalties or forced participation.
+- **2026-11-25:** Approved the molded dashboard direction, fixed world-oriented minimap and invisible swipe-style mobile steering. The map was changed from heading-up after playtesting showed its rotating street grid was disorienting.
+- **2026-11-25 to 2026-11-29:** Approved the optional Toybox Events framework and five events, activity start pads, vehicle selection, backyard playset, toy materials, audio, economy tuning, data-driven placement and performance improvements.
+- **2026-11-29:** Declared v1.0.0 complete after playtesting all features. Run-based gameplay was shelved; future work should be based on observed play.
+- **2026-11-29:** Removed the manual HUD layout override after a device was stuck in desktop mode. Device-based layout selection is authoritative.
+- **2026-11-29:** v1.0.3 addressed stale cached scripts after updates, improved first-error reporting and removed the post-start message.
