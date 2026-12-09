@@ -2,6 +2,12 @@
 
 Owner of this file: whichever agent changes the structure. Update it in the same change as the code. Keep it short and true. If code and this file disagree, fix this file.
 
+## Release baseline
+
+- Current repository page and script version: **v1.0.3** (see the title in `index.html`).
+- v1.0.0 (2026-11-29) was declared the first complete release after owner playtesting. v1.0.1–v1.0.3 are device compatibility and release-loading fixes, not new gameplay milestones.
+- The current goal is maintenance and playtest-led refinement, not feature expansion.
+
 ## Stack
 
 - Plain JavaScript, raw WebGL 1. No framework, no engine, no build step, no npm dependencies for the game itself.
@@ -58,10 +64,10 @@ The files in `src/` are **plain scripts that share one global scope**, not ES mo
 | `vehicle_update.js` | `updateVehicle()`, the per-vehicle driving and traffic AI step. |
 | `physics.js` | On-foot movement, prop and debris updates, `updatePhysics()`. |
 | `camera_render.js` | Chase camera, `drawWorld()`. |
-| `hud.js` | Molded dashboard readouts and player-relative objective minimap. |
+| `hud.js` | Molded dashboard readouts and fixed world-oriented objective minimap. |
 | `main.js` | Frame loop and startup. Loads last. |
 
-Every frame runs: `updatePhysics(dt)`, then `drawWorld(dt)`, then `updateUI()`, then `drawMap()`. The T-012 minimap projects the player and active objective into a fixed world-oriented view, with the vehicle marker rotated to match vehicle yaw; only the quiet street grid is retained as context.
+Every frame runs: `updatePhysics(dt)`, then `drawWorld(dt)`, then `updateUI()`, then `drawMap()`. The minimap uses a fixed world-oriented view, with the vehicle marker rotated to match vehicle yaw; only the quiet street grid and relevant activity/event markers are retained as context.
 
 ## Adding a file
 
@@ -80,7 +86,7 @@ Every frame runs: `updatePhysics(dt)`, then `drawWorld(dt)`, then `updateUI()`, 
 - **Shadows follow the surface.** `shadowSurfaceH()` in `shadows.js` is the height every shadow vertex uses. Anything new that sits above the ground on a ramp (like the gold pad, see `upgradePad` in `world_config.js`) must be added there, or shadows will vanish under it. Near ramps, shadow triangles are subdivided so they follow the slope.
 - **Cheap checks first.** Any collision test that loops over many boxes (buildings, rocks, props, other vehicles) must run the `farApart()` broad phase in `collisions.js` before building an oriented box or running SAT. It only skips pairs that cannot overlap, so it never changes results.
 - **Write the HUD only when it changes.** DOM writes cost real time on phones. Compare with the last written value first (see `updateUI()` in `hud.js`).
-- **Keep the world flat for now.** Hills were removed on purpose until the street kit is stable.
+- **Use the shared terrain-height functions.** Pillow hills are intentional lawn features. New ground-following objects must use `terrainH()` / `driveSurfaceH()` as appropriate; streets and sidewalks remain level.
 
 ## Traffic navigation
 
@@ -126,7 +132,7 @@ When a car is being held below its top speed by a slower car ahead, `trafficFoll
 `src/events.js` holds the occasional Dr. BadDude events (T-015). It runs beside the activity board and never touches `currentActivity`.
 
 - **Pool timer.** `updateEvents(dt)` (from `main.js`) draws one option from `EVENT_POOL` every `EVENT_ROLL_INTERVAL` seconds while no event runs (first draw after `EVENT_FIRST_ROLL`). The pool lists every event plus `null` for "no event". `drawFromEventPool()` (T-039) starts every option at weight 1, halves an option's weight each time it is drawn, and resets all weights once every option has been drawn. Options stay equal overall, but the longest run without one option drops from about 28 draws (plain random, per 4000 draws) to about 15. At most one event runs (`currentEvent`).
-- **Test switch.** `?event=cityAttack|tuningRay|rewardRing` in the page address starts that event on the first frame of play (`applyEventTestSwitch()`), optionally with `&tier=small|medium|large` or `&effect=soapTires|superSprings|turboOverload|tankTreads`. Unknown values are ignored. It is for playtests; nothing in the game links to it.
+- **Test switch.** `?event=cityAttack|tuningRay|rewardRing|treasure|rival` in the page address starts that event on the first frame of play (`applyEventTestSwitch()`), optionally with `&tier=small|medium|large` or `&effect=soapTires|superSprings|turboOverload|boingBumpers`. Unknown values are ignored. It is for playtests; nothing in the game links to it.
 - **Lifetime.** `startEvent(id)` places the event (`eventSpawners`) and slides out the comms panel (`#comms` in `index.html`) with the event name and Dr. BadDude's line for `EVENT_COMMS_SECONDS`. Each frame `eventUpdaters[id]` returns `"done"` on success. When `eventTypes[id].duration` runs out, `endEvent()` removes what was placed with no message, no cash change and no fail state.
 - **Placement.** Built once at load from the world, deterministically: `eventLawnSites` (one open lawn spot per block, clear of buildings, rocks, ramps, props and activity pads) and `eventRoadSpots` (street centerlines away from intersections, ramps and pads). `pickEventSite()` prefers 60 to 200 units from the player, and for the ray and ring, ahead of the player.
 - **Map and world.** `eventMarkers()` returns one pinned marker with a `shape` (burst, diamond, ring) that `hud.js` draws with `drawMapEventSymbol()`, so events never look like the round activity markers. `drawEvents(vp)` in `camera_render.js` draws gates, the ring, beacons and health pips.
@@ -289,7 +295,7 @@ Both shaders (advanced PBR and simple Blinn-Phong) share one look, so the lighti
 
 ## Testing
 
-- `node tools/smoke_test.js` (after `npm install jsdom`). Boots the game headless, drives for 400 frames, checks the 24-vehicle mixed grid fleet (12 compact cars and 12 pickups), unique seeded starts across the four quadrants, legal intersection decisions, full-body pickup clearance through sampled turns, two minutes of turning/cross-district travel, and collision recovery, checks the activity board (three live pads, one per type, spread apart, every pad gets a turn, redraw on finish and skip without the activity just played, off-board pads do nothing, nothing starts on its own, pads start only on entry, on foot does nothing, one activity at a time), plays a delivery, a smash run (including skip cleanup and a traffic-broken target) and a real full-throttle stunt jump (plus a slow roll and a wrong ramp that must not count), checks single payouts, checks activity locations against buildings, ramps and each other, checks that knocked traffic stays out of buildings, checks the Toybox Events (pool with "no event", halving weights with reset, no long gaps, the test switch, the four ray effects including a real 100 mph Turbo run, 100 mph wall hits, the Turbo fade, Boing Bumpers rebounds and the doubled hop height, timer draws, one at a time, comms, map symbol, quiet timeouts, activities unaffected, creature shove and single payout, all three tiers, ray gate opt-in by crossing, effects that undo without losing upgrades, Turbo cap, Super Springs hops, ring upgrade exactly once), checks that ramp side walls match their decks and that shadows stay above ramp surfaces, and fails on exceptions or NaN. It cannot judge visuals, so a human still needs to look at changes.
+- `node tools/smoke_test.js` (after `npm install jsdom`). Boots the game headless, drives for 400 frames, checks the 24-vehicle mixed grid fleet (12 compact cars and 12 pickups), unique seeded starts across the four quadrants, legal intersection decisions, full-body pickup clearance through sampled turns, two minutes of turning/cross-district travel, and collision recovery, checks the activity board (three live pads, one per type, spread apart, every pad gets a turn, redraw on finish and skip without the activity just played, off-board pads do nothing, nothing starts on its own, pads start only on entry, on foot does nothing, one activity at a time), plays a delivery, a smash run (including skip cleanup and a traffic-broken target) and a real full-throttle stunt jump (plus a slow roll and a wrong ramp that must not count), checks single payouts, checks activity locations against buildings, ramps and each other, checks that knocked traffic stays out of buildings, checks the Toybox Events (pool with "no event", halving weights with reset, no long gaps, the test switch for all five events, the four ray effects including a real 100 mph Turbo run, 100 mph wall hits, the Turbo fade, Boing Bumpers rebounds and the doubled hop height, timer draws, one at a time, comms, map symbol, quiet timeouts, activities unaffected, creature shove and single payout, all three tiers, ray gate opt-in by crossing, effects that undo without losing upgrades, Turbo cap, Super Springs hops, ring upgrade exactly once), checks that ramp side walls match their decks and that shadows stay above ramp surfaces, and fails on exceptions or NaN. It cannot judge visuals, so a human still needs to look at changes.
 - `node tools/traffic_report.js [minutes]` simulates the AI traffic with no player and reports collision incidents (grouped, not per frame), their kinds, and how often and how long cars leave the road. Run it before and after changing traffic code. It is a measurement, not a pass/fail test.
 - Visual and feel changes need a real browser check. Say so in `agent_comments.md` when you could not do one.
 
@@ -305,4 +311,3 @@ Both shaders (advanced PBR and simple Blinn-Phong) share one look, so the lighti
 
 - Large functions: `updateVehicle()` in `vehicle_update.js` is about 170 lines.
 - Shared global state makes the dependency graph implicit. Converting to ES modules is possible later but needs explicit exports for all shared state. Not worth doing until it hurts.
-- `README.txt` mentions `run_game.py` and `start_game_linux.sh`, which are not in the repo.
